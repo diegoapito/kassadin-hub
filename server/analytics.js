@@ -389,10 +389,18 @@ export async function getMatchupDetail(championId) {
       }
     }
 
-    const runes = safeParse(m.runes_json, {});
-    const primaryKey = JSON.stringify(runes.primary_rune_list || []);
-    if (runes.primary_rune_list?.length) {
-      const prev = runeCounts.get(primaryKey) || { runes, games: 0, wins: 0 };
+    const rawRunes = safeParse(m.runes_json, {});
+    const primaryList = rawRunes.primary_rune_list || [rawRunes.perk_0, rawRunes.perk_1, rawRunes.perk_2, rawRunes.perk_3].filter(Boolean);
+    const subList = rawRunes.sub_rune_list || [rawRunes.perk_4, rawRunes.perk_5].filter(Boolean);
+    const statShards = rawRunes.stat_shards || [rawRunes.stat_perk_0, rawRunes.stat_perk_1, rawRunes.stat_perk_2].filter(Boolean);
+    if (primaryList.length) {
+      const normalizedRunes = {
+        primary_rune_list: primaryList,
+        sub_rune_list: subList,
+        stat_shards: statShards,
+      };
+      const primaryKey = JSON.stringify({ primaryList, subList });
+      const prev = runeCounts.get(primaryKey) || { runes: normalizedRunes, games: 0, wins: 0 };
       prev.games++;
       if (m.is_win) prev.wins++;
       runeCounts.set(primaryKey, prev);

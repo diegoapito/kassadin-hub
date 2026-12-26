@@ -185,6 +185,16 @@ export function MatchupsTab({ dd, initialChampionId }) {
                           {(detail.topRunePage.runes.sub_rune_list || []).map((rId, i) => (
                             <RuneIcon key={i} runeId={rId} dd={dd} />
                           ))}
+                          {detail.topRunePage.runes.stat_shards?.length > 0 && (
+                            <>
+                              <span className="text-slate-600">|</span>
+                              <div className="flex items-center gap-1">
+                                {detail.topRunePage.runes.stat_shards.map((sId, i) => (
+                                  <RuneIcon key={i} runeId={sId} dd={dd} size="sm" />
+                                ))}
+                              </div>
+                            </>
+                          )}
                         </div>
                       ) : (
                         <span className="text-xs text-slate-500">Runas não registradas</span>
