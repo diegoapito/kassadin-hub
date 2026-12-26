@@ -42,10 +42,10 @@ export async function getOverview() {
 
   return {
     meta: {
-      source: 'DeepLOL (b2c-api-cdn.deeplol.gg)',
-      sourceUrl: 'https://www.deeplol.gg/champions/kassadin/mastery/all?region=br',
+      source: 'DeepLOL (BR1 + Global)',
+      sourceUrl: 'https://www.deeplol.gg/champions/kassadin/mastery/all?region=all',
       elo: 'Grandmaster & Challenger (GM+)',
-      region: 'BR1',
+      region: 'Global (prioridade PDL · inclui BR1)',
       patch: currentPatch,
       lastSyncAt,
       gmPlayersCount: players.length,
@@ -75,7 +75,7 @@ export async function getAggregatedBuilds({ patch = null, playerPuuId = null, so
   const currentPatch = patch || getMeta('current_patch', dd.version);
 
   let query = `
-    SELECT pb.*, p.riot_id_name, p.riot_id_tag_line, p.tier, p.lp
+    SELECT pb.*, p.riot_id_name, p.riot_id_tag_line, p.tier, p.lp, p.platform_id
     FROM player_builds pb
     JOIN players p ON p.puu_id = pb.puu_id
     WHERE 1=1
@@ -127,6 +127,7 @@ export async function getAggregatedBuilds({ patch = null, playerPuuId = null, so
       name: `${row.riot_id_name}#${row.riot_id_tag_line}`,
       tier: row.tier,
       lp: row.lp,
+      platform_id: row.platform_id || 'BR1',
       games: row.games,
       win_rate: row.win_rate,
     });

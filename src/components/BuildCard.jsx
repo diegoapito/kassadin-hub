@@ -180,6 +180,11 @@ export function BuildCard({ build, dd, title }) {
           {build.players.map((p, idx) => (
             <div key={idx} className="inline-flex items-center gap-1.5 bg-violet-950/40 border border-violet-500/25 px-2.5 py-1 rounded-lg text-xs">
               <span className="font-semibold text-violet-100">{p.name}</span>
+              {p.platform_id && (
+                <span className="px-1.5 py-0.5 rounded bg-slate-900 text-[10px] text-slate-300 border border-slate-700">
+                  {p.platform_id}
+                </span>
+              )}
               <TierBadge tier={p.tier} />
               <span className="text-slate-400">({p.games}j)</span>
             </div>

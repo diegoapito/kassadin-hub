@@ -126,6 +126,9 @@ export function HomeTab({ overview, dd, onSelectMatchup, onNavigate }) {
                     <span className="font-semibold text-sm text-white">
                       {p.riot_id_name}#{p.riot_id_tag_line}
                     </span>
+                    <span className="px-1.5 py-0.5 rounded bg-slate-900 text-[10px] font-semibold text-violet-200 border border-violet-500/30">
+                      {p.platform_id || 'BR1'}
+                    </span>
                     <TierBadge tier={p.tier} lp={p.lp} />
                   </div>
                   <p className="text-xs text-slate-400">

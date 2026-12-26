@@ -57,12 +57,24 @@ export async function syncDeepLolData({ force = false } = {}) {
     setMeta('current_patch', currentPatch);
     setMeta('available_patches', availablePatches);
 
-    // 2. Fetch BR1 Kassadin mastery rank & filter STRICTLY Grandmaster + Challenger
-    const masteryRes = await fetchJson(
-      `${DEEPLOL_API}/champion/mastery_rank?platform_id=BR1&lane=All&champion_id=${KASSADIN_ID}&cnt=100`
-    );
-    const rawPlayers = masteryRes.data_list || [];
-    const gmPlayers = rawPlayers.filter(p => ALLOWED_TIERS.has(String(p.tier || '').toUpperCase()));
+    // 2. Fetch BR1 + Global (All) Kassadin mastery rank & filter STRICTLY Grandmaster + Challenger
+    const [brRes, allRes] = await Promise.all([
+      fetchJson(`${DEEPLOL_API}/champion/mastery_rank?platform_id=BR1&lane=All&champion_id=${KASSADIN_ID}&cnt=100`),
+      fetchJson(`${DEEPLOL_API}/champion/mastery_rank?platform_id=All&lane=All&champion_id=${KASSADIN_ID}&cnt=100`),
+    ]);
+
+    const mergedMap = new Map();
+    for (const p of [...(brRes.data_list || []), ...(allRes.data_list || [])]) {
+      if (!p?.puu_id) continue;
+      if (!ALLOWED_TIERS.has(String(p.tier || '').toUpperCase())) continue;
+      const existing = mergedMap.get(p.puu_id);
+      if (!existing || Number(p.lp || 0) > Number(existing.lp || 0)) {
+        mergedMap.set(p.puu_id, p);
+      }
+    }
+
+    // Sort by LP (PDL) descending as requested
+    const gmPlayers = [...mergedMap.values()].sort((a, b) => Number(b.lp || 0) - Number(a.lp || 0));
 
     const now = new Date().toISOString();
     const activePuuIds = gmPlayers.map(p => p.puu_id).filter(Boolean);
@@ -80,7 +92,7 @@ export async function syncDeepLolData({ force = false } = {}) {
         puu_id, riot_id_name, riot_id_tag_line, tier, lp, rank,
         games, win_rate, play_rate, kda, gd, ds,
         rune, sub_rune, item, item2, item3, boots, lane, platform_id, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'BR1', ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(puu_id) DO UPDATE SET
         riot_id_name = excluded.riot_id_name,
         riot_id_tag_line = excluded.riot_id_tag_line,
@@ -100,6 +112,7 @@ export async function syncDeepLolData({ force = false } = {}) {
         item3 = excluded.item3,
         boots = excluded.boots,
         lane = excluded.lane,
+        platform_id = excluded.platform_id,
         updated_at = excluded.updated_at
     `);
 
@@ -107,7 +120,7 @@ export async function syncDeepLolData({ force = false } = {}) {
       upsertPlayer.run(
         p.puu_id,
         p.riot_id_name || p.summoner_name || 'Desconhecido',
-        p.riot_id_tag_line || 'BR1',
+        p.riot_id_tag_line || p.platform_id || 'BR1',
         String(p.tier).toUpperCase(),
         Number(p.lp || 0),
         Number(p.rank || 0),
@@ -124,6 +137,7 @@ export async function syncDeepLolData({ force = false } = {}) {
         p.item3 || null,
         p.boots || null,
         p.lane || 'Middle',
+        p.platform_id || 'BR1',
         now
       );
     }
@@ -160,16 +174,17 @@ export async function syncDeepLolData({ force = false } = {}) {
         kassadin_puu_id, kassadin_tier, kassadin_side, kassadin_position, is_win,
         enemy_mid_champion_id, enemy_team_json, ally_team_json,
         spells_json, runes_json, final_items_json, item_seq_json, skill_seq_json, stats_json, raw_updated_at
-      ) VALUES (?, 'BR1', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
     let newMatchesFetched = 0;
 
     for (const p of gmPlayers) {
+      const regionId = p.platform_id || 'BR1';
       // 3a. master_build
       try {
         const mbRes = await fetchJson(
-          `${DEEPLOL_API}/champion/master_build?puu_id=${encodeURIComponent(p.puu_id)}&platform_id=BR1`
+          `${DEEPLOL_API}/champion/master_build?puu_id=${encodeURIComponent(p.puu_id)}&platform_id=${encodeURIComponent(regionId)}`
         );
         const champEntry = (mbRes.data || []).find(c => Number(c.champion_id) === KASSADIN_ID);
         const summary = champEntry?.data_list?.[0];
@@ -204,7 +219,7 @@ export async function syncDeepLolData({ force = false } = {}) {
       // 3b. Ranked Solo/Duo Kassadin matches (incremental: skip already cached match_ids)
       try {
         const mListRes = await fetchJson(
-          `${DEEPLOL_API}/match/matches?puu_id=${encodeURIComponent(p.puu_id)}&platform_id=BR1&offset=0&count=25&queue_type=420&champion_id=${KASSADIN_ID}&only_list=1&last_updated_at=1`
+          `${DEEPLOL_API}/match/matches?puu_id=${encodeURIComponent(p.puu_id)}&platform_id=${encodeURIComponent(regionId)}&offset=0&count=25&queue_type=420&champion_id=${KASSADIN_ID}&only_list=1&last_updated_at=1`
         );
         const matchList = mListRes.match_id_list || [];
         for (const item of matchList) {
@@ -213,7 +228,7 @@ export async function syncDeepLolData({ force = false } = {}) {
 
           try {
             const mc = await fetchJson(
-              `${DEEPLOL_API}/match/match-cached?match_id=${encodeURIComponent(matchId)}&platform_id=BR1`
+              `${DEEPLOL_API}/match/match-cached?match_id=${encodeURIComponent(matchId)}&platform_id=${encodeURIComponent(regionId)}`
             );
             const basic = mc.match_basic_dict;
             const parts = mc.participants_list || [];
@@ -249,6 +264,7 @@ export async function syncDeepLolData({ force = false } = {}) {
 
             insertMatch.run(
               matchId,
+              regionId,
               String(basic.game_version || currentPatch),
               Number(basic.creation_timestamp || item.match_creation_time || 0),
               Number(basic.game_duration || 0),

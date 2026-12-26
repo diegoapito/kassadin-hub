@@ -34,6 +34,9 @@ export function PlayersTab({ players = [], dd }) {
                 <div className="space-y-1.5">
                   <div className="flex items-center gap-2.5 flex-wrap">
                     <span className="text-lg font-bold text-white">{p.displayName}</span>
+                    <span className="px-2 py-0.5 rounded bg-slate-900 text-[11px] font-semibold text-violet-200 border border-violet-500/30">
+                      {p.platform_id || 'BR1'}
+                    </span>
                     <TierBadge tier={p.tier} lp={p.lp} />
                   </div>
                   <div className="flex flex-wrap items-center gap-4 text-xs text-slate-300">
