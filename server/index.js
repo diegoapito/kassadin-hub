@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import path from 'node:path';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { getDDragonData } from './ddragon.js';
 import { getSyncState, syncDeepLolData } from './deeplolSync.js';
 import {
@@ -113,7 +114,8 @@ app.post('/api/sync', async (req, res) => {
   }
 });
 
-const distDir = path.resolve('E:/kassadin-hub/dist');
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const distDir = path.resolve(__dirname, '..', 'dist');
 if (fs.existsSync(distDir)) {
   app.use(express.static(distDir));
   app.get('/{*splat}', (req, res) => {

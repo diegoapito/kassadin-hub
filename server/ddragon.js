@@ -1,7 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const CACHE_FILE = path.resolve('E:/kassadin-hub/data/ddragon_cache.json');
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const CACHE_FILE = path.resolve(__dirname, '..', 'data', 'ddragon_cache.json');
 const DDRAGON_BASE = 'https://ddragon.leagueoflegends.com';
 
 let memoryCache = null;
