@@ -379,8 +379,8 @@ export async function getMatchupDetail(championId) {
   for (const m of matches) {
     if (m.is_win) wins++;
     const finalItems = safeParse(m.final_items_json, {});
-    for (const slot of ['item0', 'item1', 'item2', 'item3', 'item4', 'item5']) {
-      const id = Number(finalItems[slot] || 0);
+    for (const slot of ['item_0', 'item_1', 'item_2', 'item_3', 'item_4', 'item_5']) {
+      const id = Number(finalItems[slot] || finalItems[slot.replace('_', '')] || 0);
       if (id > 0) {
         const prev = itemCounts.get(id) || { itemId: id, games: 0, wins: 0 };
         prev.games++;

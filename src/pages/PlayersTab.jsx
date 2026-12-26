@@ -130,11 +130,10 @@ export function PlayersTab({ players = [], dd }) {
                               </div>
                             </div>
                             <div className="flex items-center gap-1">
-                              {['item0', 'item1', 'item2'].map(slot =>
-                                m.finalItems?.[slot] ? (
-                                  <ItemIcon key={slot} itemId={m.finalItems[slot]} dd={dd} size="sm" />
-                                ) : null
-                              )}
+                              {['item_0', 'item_1', 'item_2', 'item_3', 'item_4', 'item_5'].map(slot => {
+                                const id = m.finalItems?.[slot] || m.finalItems?.[slot.replace('_', '')];
+                                return id ? <ItemIcon key={slot} itemId={id} dd={dd} size="sm" /> : null;
+                              })}
                             </div>
                           </div>
                         ))}
