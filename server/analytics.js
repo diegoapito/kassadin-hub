@@ -342,7 +342,7 @@ export async function getMatchupDetail(championId) {
 
   const currentPatch = getMeta('current_patch', dd.version);
   const matches = db.prepare(`
-    SELECT m.*, p.riot_id_name, p.riot_id_tag_line, p.lp
+    SELECT m.*, p.riot_id_name, p.riot_id_tag_line, p.lp, p.platform_id as player_platform_id
     FROM matches m
     LEFT JOIN players p ON p.puu_id = m.kassadin_puu_id
     WHERE m.enemy_mid_champion_id = ?
@@ -454,17 +454,35 @@ export async function getMatchupDetail(championId) {
     topRunePage: topRunes[0] || null,
     topSpells: topSpells[0] || null,
     players: [...playerMap.values()],
-    recentMatches: matches.slice(0, 8).map(m => ({
-      matchId: m.match_id,
-      patch: m.game_version,
-      isWin: Boolean(m.is_win),
-      tier: m.kassadin_tier,
-      playerName: m.riot_id_name ? `${m.riot_id_name}#${m.riot_id_tag_line}` : 'GM+ BR',
-      stats: safeParse(m.stats_json, {}),
-      finalItems: safeParse(m.final_items_json, {}),
-      spells: safeParse(m.spells_json, {}),
-      creationTimestamp: m.creation_timestamp,
-    })),
+    recentMatches: matches.slice(0, 25).map(m => {
+      const rawRunes = safeParse(m.runes_json, {});
+      const primaryList = rawRunes.primary_rune_list || [rawRunes.perk_0, rawRunes.perk_1, rawRunes.perk_2, rawRunes.perk_3].filter(Boolean);
+      const subList = rawRunes.sub_rune_list || [rawRunes.perk_4, rawRunes.perk_5].filter(Boolean);
+      const statShards = rawRunes.stat_shards || [rawRunes.stat_perk_0, rawRunes.stat_perk_1, rawRunes.stat_perk_2].filter(Boolean);
+      const itemSeq = safeParse(m.item_seq_json, [])
+        .filter(ev => ev.type === 'ITEM_PURCHASED' && ev.item_id && ![3340, 3363, 3364, 2003, 2031, 2055, 2139].includes(Number(ev.item_id)))
+        .map(ev => ({ minute: ev.minute, itemId: Number(ev.item_id) }));
+
+      return {
+        matchId: m.match_id,
+        patch: m.game_version,
+        isWin: Boolean(m.is_win),
+        tier: m.kassadin_tier,
+        lp: m.lp ?? null,
+        platformId: m.player_platform_id || m.platform_id || 'BR1',
+        playerName: m.riot_id_name ? `${m.riot_id_name}#${m.riot_id_tag_line}` : 'Master+',
+        stats: safeParse(m.stats_json, {}),
+        finalItems: safeParse(m.final_items_json, {}),
+        spells: safeParse(m.spells_json, {}),
+        runes: {
+          primary_rune_list: primaryList,
+          sub_rune_list: subList,
+          stat_shards: statShards,
+        },
+        itemSeq,
+        creationTimestamp: m.creation_timestamp,
+      };
+    }),
     strategy,
   };
 }

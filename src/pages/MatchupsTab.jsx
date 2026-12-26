@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, Search, Shield, Swords } from 'lucide-react';
+import { AlertTriangle, ChevronRight, Search, Shield, Swords, User } from 'lucide-react';
 import { BuildCard } from '../components/BuildCard.jsx';
 import { ChampionIcon, ItemIcon, RuneIcon, SourceBadge, SpellIcon, TierBadge } from '../components/GameAssets.jsx';
 
@@ -9,6 +9,8 @@ export function MatchupsTab({ dd, initialChampionId }) {
   const [selectedId, setSelectedId] = useState(initialChampionId || null);
   const [detail, setDetail] = useState(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
+  const [matchupView, setMatchupView] = useState('summary'); // 'summary' | 'player'
+  const [selectedMatchIdx, setSelectedMatchIdx] = useState(0);
 
   useEffect(() => {
     fetch('/api/matchups')
@@ -29,6 +31,8 @@ export function MatchupsTab({ dd, initialChampionId }) {
   useEffect(() => {
     if (!selectedId) return;
     setLoadingDetail(true);
+    setMatchupView('summary');
+    setSelectedMatchIdx(0);
     fetch(`/api/matchups/${selectedId}`)
       .then(r => r.json())
       .then(data => setDetail(data))
@@ -170,81 +174,217 @@ export function MatchupsTab({ dd, initialChampionId }) {
             {detail.hasSpecificData ? (
               <div className="space-y-5">
                 <div className="void-card rounded-2xl p-5 space-y-4">
-                  <h3 className="text-base font-bold text-white">
-                    Itens, Runas e Feitiços desta Matchup (GM+ BR)
-                  </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="bg-slate-950/60 rounded-xl p-4 border border-violet-500/15 space-y-2.5">
-                      <p className="text-xs font-semibold uppercase text-violet-300/80">Runas mais usadas</p>
-                      {detail.topRunePage?.runes?.primary_rune_list ? (
-                        <div className="flex flex-wrap items-center gap-2">
-                          {detail.topRunePage.runes.primary_rune_list.map((rId, i) => (
-                            <RuneIcon key={i} runeId={rId} dd={dd} isKeystone={i === 0} />
-                          ))}
-                          <span className="text-slate-600">+</span>
-                          {(detail.topRunePage.runes.sub_rune_list || []).map((rId, i) => (
-                            <RuneIcon key={i} runeId={rId} dd={dd} />
-                          ))}
-                          {detail.topRunePage.runes.stat_shards?.length > 0 && (
-                            <>
-                              <span className="text-slate-600">|</span>
-                              <div className="flex items-center gap-1">
-                                {detail.topRunePage.runes.stat_shards.map((sId, i) => (
-                                  <RuneIcon key={i} runeId={sId} dd={dd} size="sm" />
-                                ))}
-                              </div>
-                            </>
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-violet-500/20 pb-3">
+                    <h3 className="text-base font-bold text-white">
+                      Builds, Runas e Feitiços desta Matchup (Master+)
+                    </h3>
+                    <div className="inline-flex items-center gap-1 bg-slate-950/80 p-1 rounded-xl border border-violet-500/25">
+                      <button
+                        onClick={() => setMatchupView('summary')}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                          matchupView === 'summary'
+                            ? 'bg-violet-600 text-white'
+                            : 'text-slate-300 hover:text-white'
+                        }`}
+                      >
+                        Resumo Geral
+                      </button>
+                      <button
+                        onClick={() => setMatchupView('player')}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                          matchupView === 'player'
+                            ? 'bg-violet-600 text-white'
+                            : 'text-slate-300 hover:text-white'
+                        }`}
+                      >
+                        <User className="w-3.5 h-3.5" />
+                        Por Jogador ({detail.recentMatches?.length || 0})
+                      </button>
+                    </div>
+                  </div>
+
+                  {matchupView === 'summary' ? (
+                    <>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="bg-slate-950/60 rounded-xl p-4 border border-violet-500/15 space-y-2.5">
+                          <p className="text-xs font-semibold uppercase text-violet-300/80">Runas mais usadas</p>
+                          {detail.topRunePage?.runes?.primary_rune_list ? (
+                            <div className="flex flex-wrap items-center gap-2">
+                              {detail.topRunePage.runes.primary_rune_list.map((rId, i) => (
+                                <RuneIcon key={i} runeId={rId} dd={dd} isKeystone={i === 0} />
+                              ))}
+                              <span className="text-slate-600">+</span>
+                              {(detail.topRunePage.runes.sub_rune_list || []).map((rId, i) => (
+                                <RuneIcon key={i} runeId={rId} dd={dd} />
+                              ))}
+                              {detail.topRunePage.runes.stat_shards?.length > 0 && (
+                                <>
+                                  <span className="text-slate-600">|</span>
+                                  <div className="flex items-center gap-1">
+                                    {detail.topRunePage.runes.stat_shards.map((sId, i) => (
+                                      <RuneIcon key={i} runeId={sId} dd={dd} size="sm" />
+                                    ))}
+                                  </div>
+                                </>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-xs text-slate-500">Runas não registradas</span>
                           )}
                         </div>
-                      ) : (
-                        <span className="text-xs text-slate-500">Runas não registradas</span>
-                      )}
-                    </div>
 
-                    <div className="bg-slate-950/60 rounded-xl p-4 border border-violet-500/15 space-y-2.5">
-                      <p className="text-xs font-semibold uppercase text-violet-300/80">Feitiços</p>
-                      {detail.topSpells?.spell ? (
-                        <div className="flex items-center gap-3">
-                          {detail.topSpells.spell.map((spId, i) => (
-                            <SpellIcon key={i} spellId={spId} dd={dd} />
+                        <div className="bg-slate-950/60 rounded-xl p-4 border border-violet-500/15 space-y-2.5">
+                          <p className="text-xs font-semibold uppercase text-violet-300/80">Feitiços</p>
+                          {detail.topSpells?.spell ? (
+                            <div className="flex items-center gap-3">
+                              {detail.topSpells.spell.map((spId, i) => (
+                                <SpellIcon key={i} spellId={spId} dd={dd} />
+                              ))}
+                              <span className="text-xs text-slate-300">
+                                {(detail.topSpells.winRate * 100).toFixed(0)}% WR ({detail.topSpells.games}j)
+                              </span>
+                            </div>
+                          ) : (
+                            <span className="text-xs text-slate-500">Sem dados</span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="space-y-2">
+                        <p className="text-xs font-semibold uppercase text-violet-300/80">Itens mais utilizados</p>
+                        <div className="flex flex-wrap gap-2.5">
+                          {detail.topItems?.map((it, i) => (
+                            <div
+                              key={i}
+                              className="flex items-center gap-2 bg-slate-950/70 border border-violet-500/20 rounded-xl px-2.5 py-1.5"
+                            >
+                              <ItemIcon itemId={it.itemId} dd={dd} size="sm" />
+                              <div className="text-[11px]">
+                                <p className="text-white font-semibold">{it.games}j</p>
+                                <p className="text-emerald-300">{(it.winRate * 100).toFixed(0)}%</p>
+                              </div>
+                            </div>
                           ))}
-                          <span className="text-xs text-slate-300">
-                            {(detail.topSpells.winRate * 100).toFixed(0)}% WR ({detail.topSpells.games}j)
-                          </span>
                         </div>
-                      ) : (
-                        <span className="text-xs text-slate-500">Sem dados</span>
-                      )}
-                    </div>
-                  </div>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="space-y-4">
+                      {/* Player / Match Selector */}
+                      <div className="space-y-2">
+                        <p className="text-xs font-semibold uppercase text-violet-300/80">
+                          Escolha a partida de um jogador contra {detail.champion.name}:
+                        </p>
+                        <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto pr-1">
+                          {detail.recentMatches?.map((rm, idx) => {
+                            const active = idx === selectedMatchIdx;
+                            return (
+                              <button
+                                key={rm.matchId}
+                                onClick={() => setSelectedMatchIdx(idx)}
+                                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs transition cursor-pointer ${
+                                  active
+                                    ? 'bg-violet-600/30 border-violet-400 text-white'
+                                    : 'bg-slate-950/70 border-violet-500/20 text-slate-300 hover:border-violet-400/50'
+                                }`}
+                              >
+                                <span className={`w-2 h-2 rounded-full ${rm.isWin ? 'bg-emerald-400' : 'bg-rose-400'}`} />
+                                <span className="font-semibold">{rm.playerName}</span>
+                                <span className="px-1.5 py-0.5 rounded bg-slate-900 text-[10px] text-violet-200">
+                                  {rm.platformId}
+                                </span>
+                                <span className="text-slate-400">
+                                  {rm.stats?.final?.kills ?? 0}/{rm.stats?.final?.deaths ?? 0}/{rm.stats?.final?.assists ?? 0}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
 
-                  <div className="space-y-2">
-                    <p className="text-xs font-semibold uppercase text-violet-300/80">Itens mais utilizados</p>
-                    <div className="flex flex-wrap gap-2.5">
-                      {detail.topItems?.map((it, i) => (
-                        <div
-                          key={i}
-                          className="flex items-center gap-2 bg-slate-950/70 border border-violet-500/20 rounded-xl px-2.5 py-1.5"
-                        >
-                          <ItemIcon itemId={it.itemId} dd={dd} size="sm" />
-                          <div className="text-[11px]">
-                            <p className="text-white font-semibold">{it.games}j</p>
-                            <p className="text-emerald-300">{(it.winRate * 100).toFixed(0)}%</p>
+                      {detail.recentMatches?.[selectedMatchIdx] && (() => {
+                        const rm = detail.recentMatches[selectedMatchIdx];
+                        const spellIds = [rm.spells?.spell_1, rm.spells?.spell_2].filter(Boolean);
+                        const finalIds = ['item_0', 'item_1', 'item_2', 'item_3', 'item_4', 'item_5']
+                          .map(slot => rm.finalItems?.[slot] || rm.finalItems?.[slot.replace('_', '')])
+                          .filter(id => Number(id) > 0);
+
+                        return (
+                          <div className="bg-slate-950/70 border border-violet-500/25 rounded-2xl p-4 space-y-4">
+                            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-violet-500/15 pb-3">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="text-sm font-bold text-white">{rm.playerName}</span>
+                                <TierBadge tier={rm.tier} lp={rm.lp} />
+                                <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                                  rm.isWin ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'
+                                }`}>
+                                  {rm.isWin ? 'Vitória' : 'Derrota'}
+                                </span>
+                              </div>
+                              <div className="text-xs text-slate-300">
+                                Patch {rm.patch} · KDA <strong>{rm.stats?.final?.kills ?? 0}/{rm.stats?.final?.deaths ?? 0}/{rm.stats?.final?.assists ?? 0}</strong> · {rm.stats?.final?.cs ?? 0} CS
+                              </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              <div className="space-y-2">
+                                <p className="text-xs font-semibold uppercase text-violet-300/80">Runas usadas na partida</p>
+                                <div className="flex flex-wrap items-center gap-2">
+                                  {rm.runes?.primary_rune_list?.map((rId, i) => (
+                                    <RuneIcon key={i} runeId={rId} dd={dd} isKeystone={i === 0} />
+                                  ))}
+                                  <span className="text-slate-600">+</span>
+                                  {rm.runes?.sub_rune_list?.map((rId, i) => (
+                                    <RuneIcon key={i} runeId={rId} dd={dd} />
+                                  ))}
+                                  {rm.runes?.stat_shards?.length > 0 && (
+                                    <>
+                                      <span className="text-slate-600">|</span>
+                                      {rm.runes.stat_shards.map((sId, i) => (
+                                        <RuneIcon key={i} runeId={sId} dd={dd} size="sm" />
+                                      ))}
+                                    </>
+                                  )}
+                                </div>
+                              </div>
+
+                              <div className="space-y-2">
+                                <p className="text-xs font-semibold uppercase text-violet-300/80">Feitiços & Itens Finais</p>
+                                <div className="flex flex-wrap items-center gap-2">
+                                  {spellIds.map((spId, i) => (
+                                    <SpellIcon key={i} spellId={spId} dd={dd} size="sm" />
+                                  ))}
+                                  <span className="text-slate-600">|</span>
+                                  {finalIds.map((itId, i) => (
+                                    <ItemIcon key={i} itemId={itId} dd={dd} size="md" />
+                                  ))}
+                                </div>
+                              </div>
+                            </div>
+
+                            {rm.itemSeq?.length > 0 && (
+                              <div className="space-y-2">
+                                <p className="text-xs font-semibold uppercase text-violet-300/80">
+                                  Ordem de Compra na Partida
+                                </p>
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  {rm.itemSeq.slice(0, 14).map((ev, i) => (
+                                    <React.Fragment key={i}>
+                                      <div className="flex flex-col items-center">
+                                        <ItemIcon itemId={ev.itemId} dd={dd} size="sm" />
+                                        <span className="text-[10px] text-slate-400">{ev.minute}m</span>
+                                      </div>
+                                      {i < Math.min(rm.itemSeq.length, 14) - 1 && (
+                                        <ChevronRight className="w-3 h-3 text-slate-600" />
+                                      )}
+                                    </React.Fragment>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
                           </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {detail.players?.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-2 pt-1">
-                      <span className="text-xs text-slate-400">Jogadores GM+ nesta matchup:</span>
-                      {detail.players.map((p, idx) => (
-                        <div key={idx} className="inline-flex items-center gap-1.5 bg-violet-950/40 border border-violet-500/25 px-2.5 py-1 rounded-lg text-xs">
-                          <span className="text-white font-medium">{p.name}</span>
-                          <TierBadge tier={p.tier} />
-                        </div>
-                      ))}
+                        );
+                      })()}
                     </div>
                   )}
                 </div>
