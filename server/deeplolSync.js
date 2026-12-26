@@ -2,7 +2,8 @@ import { db, getMeta, setMeta } from './db.js';
 
 const DEEPLOL_API = 'https://b2c-api-cdn.deeplol.gg';
 const KASSADIN_ID = 38;
-const ALLOWED_TIERS = new Set(['CHALLENGER', 'GRANDMASTER']);
+const ALLOWED_TIERS = new Set(['CHALLENGER', 'GRANDMASTER', 'MASTER']);
+const MATCH_SYNC_TOP_PLAYERS = 25;
 
 let isSyncing = false;
 
@@ -179,44 +180,48 @@ export async function syncDeepLolData({ force = false } = {}) {
 
     let newMatchesFetched = 0;
 
-    for (const p of gmPlayers) {
+    for (let idx = 0; idx < gmPlayers.length; idx++) {
+      const p = gmPlayers[idx];
       const regionId = p.platform_id || 'BR1';
-      // 3a. master_build
-      try {
-        const mbRes = await fetchJson(
-          `${DEEPLOL_API}/champion/master_build?puu_id=${encodeURIComponent(p.puu_id)}&platform_id=${encodeURIComponent(regionId)}`
-        );
-        const champEntry = (mbRes.data || []).find(c => Number(c.champion_id) === KASSADIN_ID);
-        const summary = champEntry?.data_list?.[0];
-        if (summary?.build_detail?.length) {
-          for (const bd of summary.build_detail) {
-            upsertBuild.run(
-              p.puu_id,
-              currentPatch,
-              Number(bd.rune_main || 0),
-              Number(bd.core_item || 0),
-              Number(bd.games || 0),
-              Number(bd.win_cnt || 0),
-              Number(bd.win_rate || 0),
-              JSON.stringify(bd.rune || {}),
-              JSON.stringify(bd.spell || []),
-              JSON.stringify(bd.start_item || []),
-              JSON.stringify(bd.boots || []),
-              JSON.stringify(bd.skill_master_seq || []),
-              JSON.stringify(bd.skill_build || []),
-              JSON.stringify(bd.item_build_2 || []),
-              JSON.stringify(bd.item_build_3 || []),
-              JSON.stringify(bd.item_build_4 || []),
-              JSON.stringify(bd.item_build_5 || []),
-              now
-            );
+      // 3a. master_build (for top 40 players by LP to keep sync fast)
+      if (idx < 40) {
+        try {
+          const mbRes = await fetchJson(
+            `${DEEPLOL_API}/champion/master_build?puu_id=${encodeURIComponent(p.puu_id)}&platform_id=${encodeURIComponent(regionId)}`
+          );
+          const champEntry = (mbRes.data || []).find(c => Number(c.champion_id) === KASSADIN_ID);
+          const summary = champEntry?.data_list?.[0];
+          if (summary?.build_detail?.length) {
+            for (const bd of summary.build_detail) {
+              upsertBuild.run(
+                p.puu_id,
+                currentPatch,
+                Number(bd.rune_main || 0),
+                Number(bd.core_item || 0),
+                Number(bd.games || 0),
+                Number(bd.win_cnt || 0),
+                Number(bd.win_rate || 0),
+                JSON.stringify(bd.rune || {}),
+                JSON.stringify(bd.spell || []),
+                JSON.stringify(bd.start_item || []),
+                JSON.stringify(bd.boots || []),
+                JSON.stringify(bd.skill_master_seq || []),
+                JSON.stringify(bd.skill_build || []),
+                JSON.stringify(bd.item_build_2 || []),
+                JSON.stringify(bd.item_build_3 || []),
+                JSON.stringify(bd.item_build_4 || []),
+                JSON.stringify(bd.item_build_5 || []),
+                now
+              );
+            }
           }
+        } catch (err) {
+          console.warn(`[sync] master_build failed for ${p.riot_id_name}:`, err.message);
         }
-      } catch (err) {
-        console.warn(`[sync] master_build failed for ${p.riot_id_name}:`, err.message);
       }
 
-      // 3b. Ranked Solo/Duo Kassadin matches (incremental: skip already cached match_ids)
+      // 3b. Ranked Solo/Duo Kassadin matches (top players by LP first, incremental)
+      if (idx >= MATCH_SYNC_TOP_PLAYERS) continue;
       try {
         const mListRes = await fetchJson(
           `${DEEPLOL_API}/match/matches?puu_id=${encodeURIComponent(p.puu_id)}&platform_id=${encodeURIComponent(regionId)}&offset=0&count=25&queue_type=420&champion_id=${KASSADIN_ID}&only_list=1&last_updated_at=1`

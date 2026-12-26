@@ -11,14 +11,14 @@ export function PlayersTab({ players = [], dd }) {
         <div>
           <h2 className="text-xl font-extrabold text-white flex items-center gap-2">
             <Users className="w-5 h-5 text-violet-400" />
-            Jogadores GM+ BR de Kassadin
+            Jogadores Master+ de Kassadin (por PDL)
           </h2>
           <p className="text-xs text-slate-400 mt-1">
-            Apenas jogadores atualmente em Grão-Mestre ou Desafiante no servidor brasileiro (BR1).
+            Jogadores em Desafiante, Grão-Mestre e Mestre (BR1 + Global), ordenados pelos maiores PDLs.
           </p>
         </div>
         <span className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-violet-950/70 border border-violet-500/30 text-violet-200">
-          {players.length} jogadores ativos no filtro GM+
+          {players.length} jogadores ativos (Master+)
         </span>
       </div>
 

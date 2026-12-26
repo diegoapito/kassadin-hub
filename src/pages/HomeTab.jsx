@@ -30,10 +30,10 @@ export function HomeTab({ overview, dd, onSelectMatchup, onNavigate }) {
           <div className="space-y-3 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/20 border border-violet-400/35 text-violet-200 text-xs font-semibold">
               <Crown className="w-3.5 h-3.5 text-amber-300" />
-              Exclusivo Grão-Mestre & Desafiante — Servidor BR
+              Mestre, Grão-Mestre & Desafiante — Prioridade por PDL
             </div>
             <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-white">
-              Kassadin Hub <span className="text-violet-400">BR GM+</span>
+              Kassadin Hub <span className="text-violet-400">Master+</span>
             </h1>
             <p className="text-sm md:text-base text-slate-300 leading-relaxed">
               Central competitiva inspirada no Courtesy, alimentada diretamente pelos dados reais do DeepLOL.
@@ -56,10 +56,10 @@ export function HomeTab({ overview, dd, onSelectMatchup, onNavigate }) {
               </p>
             </div>
             <div className="bg-slate-950/80 border border-violet-500/25 rounded-2xl p-4 text-center">
-              <p className="text-xs text-slate-400">Jogadores GM+</p>
+              <p className="text-xs text-slate-400">Jogadores Master+</p>
               <p className="text-2xl font-extrabold text-white mt-1">{meta.gmPlayersCount}</p>
               <p className="text-[11px] text-amber-300/90">
-                {summary.challengerCount} CH · {summary.grandmasterCount} GM
+                {summary.challengerCount} CH · {summary.grandmasterCount} GM · {summary.masterCount || 0} M
               </p>
             </div>
             <div className="bg-slate-950/80 border border-violet-500/25 rounded-2xl p-4 text-center">

@@ -11,6 +11,12 @@ if (!fs.existsSync(dataDir)) {
 
 export const db = new DatabaseSync(path.join(dataDir, 'kassadin_hub.db'));
 
+// Migrate old GM-only CHECK constraint if an existing DB has it
+const existingPlayersSchema = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='players'").get();
+if (existingPlayersSchema?.sql && !existingPlayersSchema.sql.includes("'MASTER'")) {
+  db.exec('DROP TABLE IF EXISTS matches; DROP TABLE IF EXISTS player_builds; DROP TABLE IF EXISTS players; DELETE FROM metadata WHERE key = \'last_sync_at\';');
+}
+
 db.exec(`
   PRAGMA journal_mode = WAL;
 
@@ -24,7 +30,7 @@ db.exec(`
     puu_id TEXT PRIMARY KEY,
     riot_id_name TEXT NOT NULL,
     riot_id_tag_line TEXT NOT NULL,
-    tier TEXT NOT NULL CHECK (tier IN ('CHALLENGER', 'GRANDMASTER')),
+    tier TEXT NOT NULL CHECK (tier IN ('CHALLENGER', 'GRANDMASTER', 'MASTER')),
     lp INTEGER NOT NULL,
     rank INTEGER NOT NULL,
     games INTEGER NOT NULL,
@@ -75,7 +81,7 @@ db.exec(`
     game_duration INTEGER NOT NULL,
     is_remake INTEGER NOT NULL DEFAULT 0,
     kassadin_puu_id TEXT NOT NULL,
-    kassadin_tier TEXT NOT NULL CHECK (kassadin_tier IN ('CHALLENGER', 'GRANDMASTER')),
+    kassadin_tier TEXT NOT NULL CHECK (kassadin_tier IN ('CHALLENGER', 'GRANDMASTER', 'MASTER')),
     kassadin_side TEXT NOT NULL,
     kassadin_position TEXT,
     is_win INTEGER NOT NULL,

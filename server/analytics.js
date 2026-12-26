@@ -44,7 +44,7 @@ export async function getOverview() {
     meta: {
       source: 'DeepLOL (BR1 + Global)',
       sourceUrl: 'https://www.deeplol.gg/champions/kassadin/mastery/all?region=all',
-      elo: 'Grandmaster & Challenger (GM+)',
+      elo: 'Challenger, Grandmaster & Master (Master+)',
       region: 'Global (prioridade PDL · inclui BR1)',
       patch: currentPatch,
       lastSyncAt,
@@ -57,11 +57,10 @@ export async function getOverview() {
       matchWinRate: matchStats?.totalMatches > 0 ? Number((matchStats.wins / matchStats.totalMatches).toFixed(4)) : null,
       challengerCount: players.filter(p => p.tier === 'CHALLENGER').length,
       grandmasterCount: players.filter(p => p.tier === 'GRANDMASTER').length,
+      masterCount: players.filter(p => p.tier === 'MASTER').length,
       sampleWarning: players.length === 0
-        ? 'Nenhum jogador GM+ de Kassadin encontrado no BR no momento.'
-        : players.length < 10
-          ? `Amostra restrita a ${players.length} jogadores exclusivamente GM+ no servidor BR (sem preencher com Mestre ou inferior).`
-          : null,
+        ? 'Nenhum jogador Master+ de Kassadin encontrado no momento.'
+        : null,
     },
     topBuild,
     topPlayers: players.slice(0, 5),

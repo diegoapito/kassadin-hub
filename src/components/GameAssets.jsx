@@ -1,16 +1,20 @@
 import React from 'react';
 
 export function TierBadge({ tier, lp }) {
-  const isChallenger = String(tier).toUpperCase() === 'CHALLENGER';
+  const upper = String(tier).toUpperCase();
+  const isChallenger = upper === 'CHALLENGER';
+  const isGrandmaster = upper === 'GRANDMASTER';
   return (
     <span
       className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold tracking-wide border ${
         isChallenger
           ? 'bg-amber-500/15 text-amber-300 border-amber-400/40'
-          : 'bg-rose-500/15 text-rose-300 border-rose-400/40'
+          : isGrandmaster
+            ? 'bg-rose-500/15 text-rose-300 border-rose-400/40'
+            : 'bg-purple-500/15 text-purple-300 border-purple-400/40'
       }`}
     >
-      <span>{isChallenger ? 'CHALLENGER' : 'GRANDMASTER'}</span>
+      <span>{isChallenger ? 'CHALLENGER' : isGrandmaster ? 'GRANDMASTER' : 'MASTER'}</span>
       {typeof lp === 'number' && <span className="opacity-85">{lp} LP</span>}
     </span>
   );

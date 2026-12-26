@@ -86,7 +86,7 @@ export default function App() {
                 <span className="font-display font-bold text-lg text-white tracking-tight">
                   KASSADIN <span className="text-violet-400">HUB</span>
                 </span>
-                <p className="text-[11px] text-slate-400">DeepLOL BR · Exclusivo GM+</p>
+                <p className="text-[11px] text-slate-400">DeepLOL · Master+ por PDL</p>
               </div>
             </button>
 
