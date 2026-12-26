@@ -1,10 +1,11 @@
-import React from 'react';
-import { ChevronRight, ShieldAlert, Sparkles } from 'lucide-react';
+import React, { useState } from 'react';
+import { ChevronDown, ChevronRight, ChevronUp, ShieldAlert, Sparkles } from 'lucide-react';
 import { ItemIcon, RuneIcon, SourceBadge, SpellIcon, TierBadge } from './GameAssets.jsx';
 
 const SKILL_LETTERS = { 1: 'Q', 2: 'W', 3: 'E', 4: 'R' };
 
 export function BuildCard({ build, dd, title }) {
+  const [showAllPlayers, setShowAllPlayers] = useState(false);
   if (!build) return null;
 
   const wrPct = (build.winRate * 100).toFixed(1);
@@ -173,22 +174,42 @@ export function BuildCard({ build, dd, title }) {
         </div>
       </div>
 
-      {/* Contributing GM+ Players */}
+      {/* Contributing Master+ Players (compact by default) */}
       {build.players?.length > 0 && (
-        <div className="pt-1 flex flex-wrap items-center gap-2">
-          <span className="text-xs text-slate-400 font-medium">Jogadores GM+ BR:</span>
-          {build.players.map((p, idx) => (
-            <div key={idx} className="inline-flex items-center gap-1.5 bg-violet-950/40 border border-violet-500/25 px-2.5 py-1 rounded-lg text-xs">
-              <span className="font-semibold text-violet-100">{p.name}</span>
-              {p.platform_id && (
-                <span className="px-1.5 py-0.5 rounded bg-slate-900 text-[10px] text-slate-300 border border-slate-700">
-                  {p.platform_id}
-                </span>
-              )}
-              <TierBadge tier={p.tier} />
-              <span className="text-slate-400">({p.games}j)</span>
-            </div>
-          ))}
+        <div className="pt-1 space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs text-slate-400 font-medium">
+              Jogadores Master+ ({build.players.length}):
+            </span>
+            {(showAllPlayers ? build.players : build.players.slice(0, 3)).map((p, idx) => (
+              <div key={idx} className="inline-flex items-center gap-1.5 bg-violet-950/40 border border-violet-500/25 px-2.5 py-1 rounded-lg text-xs">
+                <span className="font-semibold text-violet-100">{p.name}</span>
+                {p.platform_id && (
+                  <span className="px-1.5 py-0.5 rounded bg-slate-900 text-[10px] text-slate-300 border border-slate-700">
+                    {p.platform_id}
+                  </span>
+                )}
+                <TierBadge tier={p.tier} />
+                <span className="text-slate-400">({p.games}j)</span>
+              </div>
+            ))}
+            {build.players.length > 3 && (
+              <button
+                onClick={() => setShowAllPlayers(v => !v)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900/80 hover:bg-violet-950/60 border border-violet-500/30 text-xs font-semibold text-violet-300 transition cursor-pointer"
+              >
+                {showAllPlayers ? (
+                  <>
+                    Ocultar <ChevronUp className="w-3.5 h-3.5" />
+                  </>
+                ) : (
+                  <>
+                    +{build.players.length - 3} jogadores <ChevronDown className="w-3.5 h-3.5" />
+                  </>
+                )}
+              </button>
+            )}
+          </div>
         </div>
       )}
     </div>
