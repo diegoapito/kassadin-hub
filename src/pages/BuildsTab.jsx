@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Layers } from 'lucide-react';
 import { BuildCard } from '../components/BuildCard.jsx';
 
-export function BuildsTab({ dd, players = [], availablePatches = [] }) {
+export function BuildsTab({ dd, players = [], availablePatches = [], syncVersion = 0 }) {
   const [builds, setBuilds] = useState([]);
   const [sortBy, setSortBy] = useState('games');
   const [selectedPlayer, setSelectedPlayer] = useState('');
@@ -19,7 +19,7 @@ export function BuildsTab({ dd, players = [], availablePatches = [] }) {
       .then(r => r.json())
       .then(data => setBuilds(data.builds || []))
       .finally(() => setLoading(false));
-  }, [sortBy, selectedPlayer, selectedPatch]);
+  }, [sortBy, selectedPlayer, selectedPatch, syncVersion]);
 
   return (
     <div className="space-y-6">

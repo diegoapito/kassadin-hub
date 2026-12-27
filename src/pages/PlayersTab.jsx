@@ -1,29 +1,105 @@
-import React, { useState } from 'react';
-import { ChevronDown, ChevronUp, Users } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { ChevronDown, ChevronUp, Globe, Users } from 'lucide-react';
 import { ChampionIcon, ItemIcon, RuneIcon, SpellIcon, TierBadge } from '../components/GameAssets.jsx';
 
+const REGION_LABELS = {
+  ALL: 'Todas',
+  BR1: 'Brasil (BR1)',
+  KR: 'Coreia (KR)',
+  EUW1: 'Europa Oeste (EUW1)',
+  NA1: 'América do Norte (NA1)',
+  EUN1: 'Europa Nórdica (EUN1)',
+  VN2: 'Vietnã (VN2)',
+  JP1: 'Japão (JP1)',
+  TR1: 'Turquia (TR1)',
+};
+
+const REGION_ORDER = ['BR1', 'KR', 'EUW1', 'NA1', 'EUN1', 'VN2', 'JP1', 'TR1'];
+
 export function PlayersTab({ players = [], dd }) {
+  const [selectedRegion, setSelectedRegion] = useState('ALL');
   const [expandedPuuId, setExpandedPuuId] = useState(players[0]?.puu_id || null);
+
+  const regionTabs = useMemo(() => {
+    const counts = new Map();
+    for (const p of players) {
+      const reg = p.platform_id || 'BR1';
+      counts.set(reg, (counts.get(reg) || 0) + 1);
+    }
+    const sortedRegions = [...counts.keys()].sort((a, b) => {
+      const ia = REGION_ORDER.indexOf(a);
+      const ib = REGION_ORDER.indexOf(b);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return (counts.get(b) || 0) - (counts.get(a) || 0);
+    });
+
+    return [
+      { id: 'ALL', label: REGION_LABELS.ALL, count: players.length },
+      ...sortedRegions.map(r => ({
+        id: r,
+        label: REGION_LABELS[r] || r,
+        count: counts.get(r) || 0,
+      })),
+    ];
+  }, [players]);
+
+  const filteredPlayers = useMemo(() => {
+    if (selectedRegion === 'ALL') return players;
+    return players.filter(p => (p.platform_id || 'BR1') === selectedRegion);
+  }, [players, selectedRegion]);
 
   return (
     <div className="space-y-5">
-      <div className="void-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-extrabold text-white flex items-center gap-2">
-            <Users className="w-5 h-5 text-violet-400" />
-            Jogadores Master+ de Kassadin (por PDL)
-          </h2>
-          <p className="text-xs text-slate-400 mt-1">
-            Jogadores em Desafiante, Grão-Mestre e Mestre (BR1 + Global), ordenados pelos maiores PDLs.
-          </p>
+      <div className="void-card rounded-2xl p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-extrabold text-white flex items-center gap-2">
+              <Users className="w-5 h-5 text-violet-400" />
+              Jogadores Master+ de Kassadin (por PDL)
+            </h2>
+            <p className="text-xs text-slate-400 mt-1">
+              Jogadores em Desafiante, Grão-Mestre e Mestre separados por região, ordenados pelos maiores PDLs.
+            </p>
+          </div>
+          <span className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-violet-950/70 border border-violet-500/30 text-violet-200">
+            {filteredPlayers.length} {filteredPlayers.length === 1 ? 'jogador' : 'jogadores'}
+          </span>
         </div>
-        <span className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-violet-950/70 border border-violet-500/30 text-violet-200">
-          {players.length} jogadores ativos (Master+)
-        </span>
+
+        {/* Region Tabs */}
+        <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-violet-500/20">
+          <Globe className="w-4 h-4 text-violet-400 mr-1" />
+          {regionTabs.map(tab => {
+            const active = selectedRegion === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => {
+                  setSelectedRegion(tab.id);
+                  setExpandedPuuId(null);
+                }}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                  active
+                    ? 'bg-violet-600 border-violet-400 text-white shadow-sm shadow-violet-900/50'
+                    : 'bg-slate-950/70 border-violet-500/20 text-slate-300 hover:border-violet-400/50 hover:text-white'
+                }`}
+              >
+                <span>{tab.label}</span>
+                <span className={`px-1.5 py-0.5 rounded-md text-[10px] ${
+                  active ? 'bg-violet-800/80 text-violet-100' : 'bg-slate-900 text-slate-400'
+                }`}>
+                  {tab.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div className="space-y-4">
-        {players.map(p => {
+        {filteredPlayers.map(p => {
           const isOpen = expandedPuuId === p.puu_id;
           return (
             <div key={p.puu_id} className="void-card rounded-2xl overflow-hidden">

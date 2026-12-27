@@ -24,6 +24,8 @@ export default function App() {
   const [report, setReport] = useState(null);
   const [selectedMatchupId, setSelectedMatchupId] = useState(null);
   const [syncing, setSyncing] = useState(false);
+  const [syncVersion, setSyncVersion] = useState(0);
+  const [syncNotice, setSyncNotice] = useState(null);
 
   const loadAll = async () => {
     const [ddRes, ovRes, plRes, repRes] = await Promise.all([
@@ -44,13 +46,25 @@ export default function App() {
 
   const handleForceSync = async () => {
     setSyncing(true);
+    setSyncNotice(null);
     try {
-      await fetch('/api/sync', {
+      const res = await fetch('/api/sync', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ force: true }),
       });
+      const data = await res.json();
       await loadAll();
+      setSyncVersion(v => v + 1);
+      if (res.ok && !data.skipped) {
+        setSyncNotice(
+          `Atualizado (Patch ${data.patch}): ${data.gmPlayersCount} jogadores Master+, ${data.newMatchesFetched} novas partidas coletadas.`
+        );
+      } else if (data.reason) {
+        setSyncNotice(data.reason);
+      }
+    } catch (err) {
+      setSyncNotice(`Erro ao atualizar: ${err.message}`);
     } finally {
       setSyncing(false);
     }
@@ -140,6 +154,17 @@ export default function App() {
 
       {/* Main Content */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+        {syncNotice && (
+          <div className="mb-4 flex items-center justify-between gap-3 bg-violet-950/70 border border-violet-400/40 rounded-xl px-4 py-2.5 text-xs text-violet-100">
+            <span>{syncNotice}</span>
+            <button
+              onClick={() => setSyncNotice(null)}
+              className="text-violet-300 hover:text-white font-semibold cursor-pointer"
+            >
+              Fechar
+            </button>
+          </div>
+        )}
         {activeTab === 'home' && (
           <HomeTab
             overview={overview}
@@ -149,13 +174,14 @@ export default function App() {
           />
         )}
         {activeTab === 'matchups' && (
-          <MatchupsTab dd={dd} initialChampionId={selectedMatchupId} />
+          <MatchupsTab dd={dd} initialChampionId={selectedMatchupId} syncVersion={syncVersion} />
         )}
         {activeTab === 'builds' && (
           <BuildsTab
             dd={dd}
             players={players}
             availablePatches={overview?.sync?.availablePatches || []}
+            syncVersion={syncVersion}
           />
         )}
         {activeTab === 'draft' && <DraftTab dd={dd} />}

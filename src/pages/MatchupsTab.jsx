@@ -3,7 +3,7 @@ import { AlertTriangle, ChevronRight, Search, Shield, Swords, User } from 'lucid
 import { BuildCard } from '../components/BuildCard.jsx';
 import { ChampionIcon, ItemIcon, RuneIcon, SourceBadge, SpellIcon, TierBadge } from '../components/GameAssets.jsx';
 
-export function MatchupsTab({ dd, initialChampionId }) {
+export function MatchupsTab({ dd, initialChampionId, syncVersion = 0 }) {
   const [matchups, setMatchups] = useState([]);
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState(initialChampionId || null);
@@ -22,7 +22,7 @@ export function MatchupsTab({ dd, initialChampionId }) {
           setSelectedId(list[0].championId);
         }
       });
-  }, []);
+  }, [syncVersion]);
 
   useEffect(() => {
     if (initialChampionId) setSelectedId(initialChampionId);
@@ -37,7 +37,7 @@ export function MatchupsTab({ dd, initialChampionId }) {
       .then(r => r.json())
       .then(data => setDetail(data))
       .finally(() => setLoadingDetail(false));
-  }, [selectedId]);
+  }, [selectedId, syncVersion]);
 
   const filtered = matchups.filter(m =>
     m.name.toLowerCase().includes(search.toLowerCase())
