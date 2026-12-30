@@ -381,7 +381,7 @@ export function MatchupsTab({ dd, initialChampionId, syncVersion = 0 }) {
               )}
             </div>
 
-            {detail.hasSpecificData ? (
+            {listFilter !== 'video' && (detail.hasSpecificData ? (
               <div className="space-y-5">
                 <div className="void-card rounded-2xl p-5 space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-violet-500/20 pb-3">
@@ -606,7 +606,7 @@ export function MatchupsTab({ dd, initialChampionId, syncVersion = 0 }) {
                   title="Referência Geral Master+ (NÃO específica desta matchup)"
                 />
               )
-            )}
+            ))}
           </>
         )}
       </div>
