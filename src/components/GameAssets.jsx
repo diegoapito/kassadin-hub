@@ -20,7 +20,7 @@ export function TierBadge({ tier, lp }) {
   );
 }
 
-export function SourceBadge({ patch, games, source = 'DeepLOL BR (GM+)', elo = 'GM+', region = 'BR1' }) {
+export function SourceBadge({ patch, games, source = 'DeepLOL (Master+)', elo = 'CH / GM / M', region = 'Global + BR1' }) {
   return (
     <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-violet-200/80">
       <span className="px-2 py-0.5 rounded bg-violet-950/70 border border-violet-500/30 font-medium">

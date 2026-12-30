@@ -38,6 +38,7 @@ export default function App() {
     setOverview(ovRes);
     setPlayers(plRes.players || []);
     setReport(repRes);
+    setSyncVersion(v => v + 1);
   };
 
   useEffect(() => {

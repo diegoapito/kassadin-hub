@@ -1,7 +1,24 @@
-import React, { useEffect, useState } from 'react';
-import { AlertTriangle, ChevronRight, Crown, Search, Shield, Swords, User } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { AlertTriangle, ChevronRight, Crown, ExternalLink, Search, Shield, Swords, User } from 'lucide-react';
 import { BuildCard } from '../components/BuildCard.jsx';
 import { ChampionIcon, ItemIcon, RuneIcon, SourceBadge, SpellIcon, TierBadge } from '../components/GameAssets.jsx';
+
+const TIER_PRIORITY = [
+  'Permaban',
+  'Muito Difícil',
+  'Difícil',
+  'Skill',
+  'Chata',
+  'Moderada',
+  'Favorável',
+  'Fácil',
+  'Muito Fácil',
+];
+
+function getTierOrder(tierStr = '') {
+  const idx = TIER_PRIORITY.findIndex(t => tierStr.toLowerCase().includes(t.toLowerCase()));
+  return idx === -1 ? 99 : idx;
+}
 
 export function MatchupsTab({ dd, initialChampionId, syncVersion = 0 }) {
   const [matchups, setMatchups] = useState([]);
@@ -40,30 +57,51 @@ export function MatchupsTab({ dd, initialChampionId, syncVersion = 0 }) {
       .finally(() => setLoadingDetail(false));
   }, [selectedId, syncVersion]);
 
-  const filtered = matchups.filter(m => {
-    const matchesSearch = m.name.toLowerCase().includes(search.toLowerCase());
-    if (!matchesSearch) return false;
-    if (listFilter === 'video') return m.hasVideoGuide;
-    return true;
-  });
+  const videoCount = useMemo(() => matchups.filter(m => m.hasVideoGuide).length, [matchups]);
 
-  const videoCount = matchups.filter(m => m.hasVideoGuide).length;
+  const filtered = useMemo(() => {
+    const base = matchups.filter(m => {
+      const matchesSearch = m.name.toLowerCase().includes(search.toLowerCase());
+      if (!matchesSearch) return false;
+      if (listFilter === 'video') return m.hasVideoGuide;
+      return true;
+    });
+
+    if (listFilter === 'video') {
+      return [...base].sort(
+        (a, b) => getTierOrder(a.videoTier || '') - getTierOrder(b.videoTier || '') || a.name.localeCompare(b.name)
+      );
+    }
+    return base;
+  }, [matchups, search, listFilter]);
+
+  const handleSwitchFilter = (nextFilter) => {
+    setListFilter(nextFilter);
+    if (nextFilter === 'video') {
+      const firstVideo = matchups
+        .filter(m => m.hasVideoGuide)
+        .sort((a, b) => getTierOrder(a.videoTier || '') - getTierOrder(b.videoTier || '') || a.name.localeCompare(b.name))[0];
+      if (firstVideo) setSelectedId(firstVideo.championId);
+    } else if (matchups[0]) {
+      setSelectedId(matchups[0].championId);
+    }
+  };
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      {/* Sidebar Champion Picker (Courtesy-style quick lookup) */}
+      {/* Sidebar Champion Picker */}
       <div className="lg:col-span-4 void-card rounded-2xl p-4 space-y-4 h-fit lg:sticky lg:top-20">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-bold text-white flex items-center gap-2">
             <Swords className="w-4 h-4 text-violet-400" />
-            Matchups do Mid
+            {listFilter === 'video' ? 'Guia do Vídeo (Anec)' : 'Matchups do Mid'}
           </h2>
           <span className="text-xs text-slate-400">{filtered.length} campeões</span>
         </div>
 
         <div className="grid grid-cols-2 gap-1.5 bg-slate-950/80 p-1 rounded-xl border border-violet-500/20">
           <button
-            onClick={() => setListFilter('all')}
+            onClick={() => handleSwitchFilter('all')}
             className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
               listFilter === 'all' ? 'bg-violet-600 text-white' : 'text-slate-300 hover:text-white'
             }`}
@@ -71,9 +109,11 @@ export function MatchupsTab({ dd, initialChampionId, syncVersion = 0 }) {
             Todos ({matchups.length})
           </button>
           <button
-            onClick={() => setListFilter('video')}
+            onClick={() => handleSwitchFilter('video')}
             className={`inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
-              listFilter === 'video' ? 'bg-amber-500/25 border border-amber-400/50 text-amber-200' : 'text-slate-300 hover:text-white'
+              listFilter === 'video'
+                ? 'bg-amber-500/25 border border-amber-400/50 text-amber-200'
+                : 'text-slate-300 hover:text-white'
             }`}
           >
             <Crown className="w-3 h-3 text-amber-300" />
@@ -101,30 +141,40 @@ export function MatchupsTab({ dd, initialChampionId, syncVersion = 0 }) {
                 onClick={() => setSelectedId(m.championId)}
                 className={`w-full flex items-center justify-between px-3 py-2 rounded-xl border text-left transition cursor-pointer ${
                   active
-                    ? 'bg-violet-600/25 border-violet-400/60'
+                    ? listFilter === 'video'
+                      ? 'bg-amber-500/15 border-amber-400/60'
+                      : 'bg-violet-600/25 border-violet-400/60'
                     : 'bg-slate-950/50 border-violet-500/10 hover:border-violet-500/35'
                 }`}
               >
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2.5 min-w-0">
                   <ChampionIcon championId={m.championId} dd={dd} size="sm" />
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <p className="text-sm font-semibold text-white">{m.name}</p>
+                      <p className="text-sm font-semibold text-white truncate">{m.name}</p>
                       {m.hasVideoGuide && (
                         <Crown className="w-3 h-3 text-amber-300 shrink-0" title="Explicação do vídeo disponível" />
                       )}
                     </div>
-                    <p className="text-[11px] text-slate-400">
-                      {m.games > 0 ? `${m.games}j no Master+` : m.videoTier || 'Sem amostra Master+'}
+                    <p className="text-[11px] text-slate-400 truncate">
+                      {listFilter === 'video'
+                        ? m.videoTier
+                        : m.games > 0
+                          ? `${m.games}j no Master+`
+                          : 'Sem amostra Master+'}
                     </p>
                   </div>
                 </div>
-                {m.games > 0 ? (
-                  <span className={`text-xs font-bold ${m.winRate >= 0.5 ? 'text-emerald-300' : 'text-rose-300'}`}>
+                {listFilter === 'video' ? (
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-900 text-amber-200 border border-amber-400/30 shrink-0">
+                    Vídeo
+                  </span>
+                ) : m.games > 0 ? (
+                  <span className={`text-xs font-bold shrink-0 ${m.winRate >= 0.5 ? 'text-emerald-300' : 'text-rose-300'}`}>
                     {(m.winRate * 100).toFixed(0)}%
                   </span>
                 ) : (
-                  <span className="text-[10px] text-slate-500 px-2 py-0.5 rounded bg-slate-900">0j</span>
+                  <span className="text-[10px] text-slate-500 px-2 py-0.5 rounded bg-slate-900 shrink-0">0j</span>
                 )}
               </button>
             );
@@ -148,14 +198,16 @@ export function MatchupsTab({ dd, initialChampionId, syncVersion = 0 }) {
                     <h2 className="text-2xl font-extrabold text-white">
                       Kassadin vs {detail.champion.name}
                     </h2>
-                    <p className="text-xs text-violet-300">{detail.strategy?.difficulty}</p>
+                    <p className="text-xs text-violet-300">
+                      {detail.challengerGuide?.tier || detail.strategy?.difficulty}
+                    </p>
                   </div>
                 </div>
 
                 {detail.hasSpecificData ? (
                   <div className="flex items-center gap-3 bg-slate-950/70 px-4 py-2.5 rounded-xl border border-violet-500/25">
                     <div className="text-right">
-                      <p className="text-xs text-slate-400">Win Rate Específico</p>
+                      <p className="text-xs text-slate-400">Win Rate Master+</p>
                       <p className={`text-xl font-extrabold ${detail.winRate >= 0.5 ? 'text-emerald-300' : 'text-rose-300'}`}>
                         {(detail.winRate * 100).toFixed(1)}%
                       </p>
@@ -170,7 +222,7 @@ export function MatchupsTab({ dd, initialChampionId, syncVersion = 0 }) {
                   </div>
                 ) : (
                   <span className="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/35 text-amber-200 text-xs font-semibold">
-                    Amostra Insuficiente (0 partidas GM+ BR)
+                    Sem partidas Master+ registradas (0j)
                   </span>
                 )}
               </div>
@@ -184,35 +236,45 @@ export function MatchupsTab({ dd, initialChampionId, syncVersion = 0 }) {
                 </div>
               )}
 
-              {/* Strategy (Anec Challenger Guide when available, else tactical fallback) */}
+              {/* Dedicated Video Guide Section */}
               {detail.challengerGuide ? (
-                <div className="bg-violet-950/30 border border-violet-400/35 rounded-xl p-4 space-y-3">
+                <div className="bg-amber-950/20 border border-amber-400/35 rounded-xl p-4 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <Crown className="w-4 h-4 text-amber-300" />
                       <span className="text-xs font-bold uppercase tracking-wider text-amber-200">
-                        Guia Desafiante — {detail.guideMeta?.author || 'Anec'}
+                        Explicação do Vídeo — {detail.guideMeta?.author || 'Anec'} (Kouyx)
                       </span>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-violet-600/30 border border-violet-400/40 text-violet-100">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 border border-amber-400/40 text-amber-200">
                         {detail.challengerGuide.tier}
                       </span>
                       <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-950/80 border border-violet-500/25 text-emerald-300">
                         {detail.challengerGuide.setup}
                       </span>
+                      {detail.guideMeta?.videoUrl && (
+                        <a
+                          href={detail.guideMeta.videoUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-900 text-violet-200 hover:text-white border border-violet-500/30"
+                        >
+                          Vídeo <ExternalLink className="w-3 h-3" />
+                        </a>
+                      )}
                     </div>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
-                    <div className="bg-slate-950/70 border border-violet-500/20 rounded-xl p-3.5 space-y-1">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-violet-300 flex items-center gap-1.5">
+                    <div className="bg-slate-950/75 border border-violet-500/20 rounded-xl p-3.5 space-y-1">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-amber-200/90 flex items-center gap-1.5">
                         <Shield className="w-3.5 h-3.5" />
                         Como Jogar a Lane
                       </p>
                       <p className="text-xs text-slate-200 leading-relaxed">{detail.challengerGuide.lanePlan}</p>
                     </div>
-                    <div className="bg-slate-950/70 border border-violet-500/20 rounded-xl p-3.5 space-y-1">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-violet-300">
+                    <div className="bg-slate-950/75 border border-violet-500/20 rounded-xl p-3.5 space-y-1">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-amber-200/90">
                         Janela de Troca & Condição de Vitória
                       </p>
                       <p className="text-xs text-slate-200 leading-relaxed">{detail.challengerGuide.winCondition}</p>
@@ -337,7 +399,6 @@ export function MatchupsTab({ dd, initialChampionId, syncVersion = 0 }) {
                     </>
                   ) : (
                     <div className="space-y-4">
-                      {/* Player / Match Selector */}
                       <div className="space-y-2">
                         <p className="text-xs font-semibold uppercase text-violet-300/80">
                           Escolha a partida de um jogador contra {detail.champion.name}:
@@ -461,7 +522,7 @@ export function MatchupsTab({ dd, initialChampionId, syncVersion = 0 }) {
                 <BuildCard
                   build={detail.generalReferenceBuild}
                   dd={dd}
-                  title="Referência Geral GM+ BR (NÃO específica desta matchup)"
+                  title="Referência Geral Master+ (NÃO específica desta matchup)"
                 />
               )
             )}
