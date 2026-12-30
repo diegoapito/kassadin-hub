@@ -30,7 +30,34 @@ export const ANEC_BUILD_SETUPS = [
   },
 ];
 
-export const ANEC_MATCHUP_GUIDES = {
+const BUILD_AGGRESSIVE_AP = {
+  runePrimary: [8112, 8143, 8138, 8106],
+  runeSecondary: [8009, 8299],
+  statShards: [5008, 5008, 5001],
+  spells: [14, 4],
+  startItems: [1056, 2003],
+  boots: 3020, // Sapatos do Feiticeiro
+  coreItems: [3118, 3040, 3157], // Malevolência -> Seraph -> Zhonya
+  skillStart: 'Q → E → W (E > Q > W)',
+};
+
+const BUILD_AGGRESSIVE_ARMOR_BOOTS = {
+  ...BUILD_AGGRESSIVE_AP,
+  boots: 3047, // Botas Galvanizadas de Aço (situacional vs AD pesado)
+};
+
+const BUILD_FIRST_STRIKE_TP = {
+  runePrimary: [8369, 8321, 8313, 8347],
+  runeSecondary: [8143, 8106],
+  statShards: [5008, 5001, 5001],
+  spells: [12, 4],
+  startItems: [1082, 2031],
+  boots: 3020,
+  coreItems: [3118, 3040, 3089],
+  skillStart: 'Q → E → W (E > Q > W)',
+};
+
+const RAW_MATCHUP_GUIDES = {
   Zed: {
     tier: 'Permaban / Muito Difícil',
     setup: 'Eletrocutar + Ignite (ou banir)',
@@ -296,3 +323,35 @@ export const ANEC_MATCHUP_GUIDES = {
     winCondition: 'Quando ele estiver sem passiva ou gastar habilidades na wave, entre com R para procar Eletrocutar e recue.',
   },
 };
+
+const ARMOR_BOOTS_CHAMPS = new Set(['Zed', 'Irelia', 'Riven', 'Talon', 'Pantheon', 'Qiyana', 'Yasuo', 'Yone', 'Jayce', 'Tristana', 'Akshan', 'Quinn']);
+
+function resolveTierGroup(tier = '') {
+  const t = tier.toLowerCase();
+  if (t.includes('permaban') || t.includes('muito difícil')) return '1. Permaban / Muito Difícil';
+  if (t.includes('difícil')) return '2. Difícil (Skill c/ Elec + Ignite)';
+  if (t.includes('skill') || t.includes('chata') || t.includes('moderada')) return '3. Skill / Chata / Moderada';
+  if (t.includes('muito fácil')) return '5. Muito Fácil';
+  return '4. Fácil / Favorável';
+}
+
+export const ANEC_MATCHUP_GUIDES = Object.fromEntries(
+  Object.entries(RAW_MATCHUP_GUIDES).map(([key, g]) => {
+    let build = BUILD_AGGRESSIVE_AP;
+    if (key === 'Galio') build = BUILD_FIRST_STRIKE_TP;
+    else if (ARMOR_BOOTS_CHAMPS.has(key)) build = BUILD_AGGRESSIVE_ARMOR_BOOTS;
+
+    if (key === 'Fizz') {
+      build = { ...build, skillStart: 'Começar de W (lvl 1) → E → Q' };
+    }
+
+    return [
+      key,
+      {
+        ...g,
+        tierGroup: resolveTierGroup(g.tier),
+        build,
+      },
+    ];
+  })
+);

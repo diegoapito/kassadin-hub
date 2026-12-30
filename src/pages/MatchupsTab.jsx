@@ -133,52 +133,83 @@ export function MatchupsTab({ dd, initialChampionId, syncVersion = 0 }) {
         </div>
 
         <div className="max-h-[540px] overflow-y-auto space-y-1.5 pr-1">
-          {filtered.map(m => {
-            const active = m.championId === selectedId;
-            return (
-              <button
-                key={m.championId}
-                onClick={() => setSelectedId(m.championId)}
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl border text-left transition cursor-pointer ${
-                  active
-                    ? listFilter === 'video'
-                      ? 'bg-amber-500/15 border-amber-400/60'
-                      : 'bg-violet-600/25 border-violet-400/60'
-                    : 'bg-slate-950/50 border-violet-500/10 hover:border-violet-500/35'
-                }`}
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <ChampionIcon championId={m.championId} dd={dd} size="sm" />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <p className="text-sm font-semibold text-white truncate">{m.name}</p>
-                      {m.hasVideoGuide && (
-                        <Crown className="w-3 h-3 text-amber-300 shrink-0" title="Explicação do vídeo disponível" />
-                      )}
-                    </div>
-                    <p className="text-[11px] text-slate-400 truncate">
-                      {listFilter === 'video'
-                        ? m.videoTier
-                        : m.games > 0
-                          ? `${m.games}j no Master+`
-                          : 'Sem amostra Master+'}
-                    </p>
-                  </div>
+          {listFilter === 'video' ? (
+            [...new Set(filtered.map(m => m.videoTierGroup).filter(Boolean))]
+              .sort((a, b) => a.localeCompare(b))
+              .map(groupName => (
+                <div key={groupName} className="space-y-1.5 pb-2">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-amber-300/90 px-1 pt-1.5 sticky top-0 bg-[#0f0b1d]/95 py-1">
+                    {groupName}
+                  </p>
+                  {filtered
+                    .filter(m => m.videoTierGroup === groupName)
+                    .map(m => {
+                      const active = m.championId === selectedId;
+                      return (
+                        <button
+                          key={m.championId}
+                          onClick={() => setSelectedId(m.championId)}
+                          className={`w-full flex items-center justify-between px-3 py-2 rounded-xl border text-left transition cursor-pointer ${
+                            active
+                              ? 'bg-amber-500/15 border-amber-400/60'
+                              : 'bg-slate-950/50 border-violet-500/10 hover:border-violet-500/35'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <ChampionIcon championId={m.championId} dd={dd} size="sm" />
+                            <div className="min-w-0">
+                              <p className="text-sm font-semibold text-white truncate">{m.name}</p>
+                              <p className="text-[11px] text-amber-200/80 truncate">{m.videoTier}</p>
+                            </div>
+                          </div>
+                          {m.games > 0 && (
+                            <span className={`text-xs font-bold shrink-0 ${m.winRate >= 0.5 ? 'text-emerald-300' : 'text-rose-300'}`}>
+                              {(m.winRate * 100).toFixed(0)}%
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
                 </div>
-                {listFilter === 'video' ? (
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-900 text-amber-200 border border-amber-400/30 shrink-0">
-                    Vídeo
-                  </span>
-                ) : m.games > 0 ? (
-                  <span className={`text-xs font-bold shrink-0 ${m.winRate >= 0.5 ? 'text-emerald-300' : 'text-rose-300'}`}>
-                    {(m.winRate * 100).toFixed(0)}%
-                  </span>
-                ) : (
-                  <span className="text-[10px] text-slate-500 px-2 py-0.5 rounded bg-slate-900 shrink-0">0j</span>
-                )}
-              </button>
-            );
-          })}
+              ))
+          ) : (
+            filtered.map(m => {
+              const active = m.championId === selectedId;
+              return (
+                <button
+                  key={m.championId}
+                  onClick={() => setSelectedId(m.championId)}
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl border text-left transition cursor-pointer ${
+                    active
+                      ? 'bg-violet-600/25 border-violet-400/60'
+                      : 'bg-slate-950/50 border-violet-500/10 hover:border-violet-500/35'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <ChampionIcon championId={m.championId} dd={dd} size="sm" />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <p className="text-sm font-semibold text-white truncate">{m.name}</p>
+                        {m.hasVideoGuide && (
+                          <Crown className="w-3 h-3 text-amber-300 shrink-0" title="Explicação do vídeo disponível" />
+                        )}
+                      </div>
+                      <p className="text-[11px] text-slate-400 truncate">
+                        {m.games > 0 ? `${m.games}j no Master+` : 'Sem amostra Master+'}
+                      </p>
+                    </div>
+                  </div>
+                  {m.games > 0 ? (
+                    <span className={`text-xs font-bold shrink-0 ${m.winRate >= 0.5 ? 'text-emerald-300' : 'text-rose-300'}`}>
+                      {(m.winRate * 100).toFixed(0)}%
+                    </span>
+                  ) : (
+                    <span className="text-[10px] text-slate-500 px-2 py-0.5 rounded bg-slate-900 shrink-0">0j</span>
+                  )}
+                </button>
+              );
+            })
+          )}
         </div>
       </div>
 
@@ -280,6 +311,56 @@ export function MatchupsTab({ dd, initialChampionId, syncVersion = 0 }) {
                       <p className="text-xs text-slate-200 leading-relaxed">{detail.challengerGuide.winCondition}</p>
                     </div>
                   </div>
+
+                  {/* Video Build, Runes, Spells & Items */}
+                  {detail.challengerGuide.build && (
+                    <div className="bg-slate-950/80 border border-amber-400/25 rounded-xl p-3.5 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-amber-200">
+                          Build, Runas & Feitiços Recomendados no Vídeo
+                        </p>
+                        <span className="text-[11px] text-violet-200 font-semibold">
+                          Skills: {detail.challengerGuide.build.skillStart}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <div className="flex items-center gap-1">
+                          {detail.challengerGuide.build.runePrimary.map((rId, i) => (
+                            <RuneIcon key={i} runeId={rId} dd={dd} isKeystone={i === 0} size="sm" />
+                          ))}
+                        </div>
+                        <span className="text-slate-600">+</span>
+                        <div className="flex items-center gap-1">
+                          {detail.challengerGuide.build.runeSecondary.map((rId, i) => (
+                            <RuneIcon key={i} runeId={rId} dd={dd} size="sm" />
+                          ))}
+                        </div>
+                        <span className="text-slate-600">|</span>
+                        <div className="flex items-center gap-1">
+                          {detail.challengerGuide.build.spells.map((spId, i) => (
+                            <SpellIcon key={i} spellId={spId} dd={dd} size="sm" />
+                          ))}
+                        </div>
+                        <span className="text-slate-600">|</span>
+                        <div className="flex items-center gap-1.5">
+                          {detail.challengerGuide.build.startItems.map((it, i) => (
+                            <ItemIcon key={i} itemId={it} dd={dd} size="sm" />
+                          ))}
+                          <ChevronRight className="w-3 h-3 text-slate-500" />
+                          <ItemIcon itemId={detail.challengerGuide.build.boots} dd={dd} size="sm" />
+                          <ChevronRight className="w-3 h-3 text-slate-500" />
+                          {detail.challengerGuide.build.coreItems.map((it, i) => (
+                            <React.Fragment key={i}>
+                              <ItemIcon itemId={it} dd={dd} size="sm" />
+                              {i < detail.challengerGuide.build.coreItems.length - 1 && (
+                                <ChevronRight className="w-3 h-3 text-amber-400/70" />
+                              )}
+                            </React.Fragment>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">

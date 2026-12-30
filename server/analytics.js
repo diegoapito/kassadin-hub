@@ -310,6 +310,7 @@ export async function getMatchupsList() {
         hasSpecificData: games > 0,
         hasVideoGuide: Boolean(guide),
         videoTier: guide?.tier || null,
+        videoTierGroup: guide?.tierGroup || null,
       };
     })
     .sort((a, b) => b.games - a.games || Number(b.hasVideoGuide) - Number(a.hasVideoGuide) || a.name.localeCompare(b.name));
