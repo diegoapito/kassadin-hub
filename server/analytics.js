@@ -1,11 +1,19 @@
 import { db, getMeta } from './db.js';
 import { getDDragonData } from './ddragon.js';
-import { ANEC_BUILD_SETUPS, ANEC_GUIDE_META, ANEC_MATCHUP_GUIDES } from './challengerGuide.js';
+import {
+  ANEC_BUILD_SETUPS,
+  ANEC_FUNDAMENTALS,
+  ANEC_GUIDE_META,
+  ANEC_MATCHUP_GUIDES,
+  ANEC_Q_INTERRUPTS,
+} from './challengerGuide.js';
 
 export function getChallengerGuide() {
   return {
     meta: ANEC_GUIDE_META,
     builds: ANEC_BUILD_SETUPS,
+    qInterrupts: ANEC_Q_INTERRUPTS,
+    fundamentals: ANEC_FUNDAMENTALS,
   };
 }
 
@@ -578,13 +586,18 @@ export async function analyzeDraft(enemyChampionIds = []) {
     situationalRecommendations.push({ itemId: 3102, reason: 'Véu da Banshee: bloqueia iniciação mágica/pickoff antes de você entrar com o R.' });
   }
   if (tankCount >= 2) {
-    situationalRecommendations.push({ itemId: 3135, reason: 'Cajado do Vazio: necessário para atravessar Resistência Mágica da frontline inimiga.' });
+    situationalRecommendations.push({ itemId: 3135, reason: 'Cajado do Vazio: mais barato que Rabadon e essencial contra frontline/Botas de Mercúrio.' });
   } else {
     situationalRecommendations.push({ itemId: 3089, reason: 'Capuz da Morte de Rabadon: maximiza o burst para apagar alvos frágeis em 1 rotação.' });
   }
   if (situationalRecommendations.length < 3) {
-    situationalRecommendations.push({ itemId: 3157, reason: 'Ampulheta de Zhonya: compra tempo para o cooldown do R em lutas 5v5.' });
+    situationalRecommendations.push({ itemId: 3157, reason: 'Ampulheta de Zhonya: compra tempo para o cooldown do R ou permite iniciar em alvos frágeis agrupados.' });
   }
+
+  const enemyIdSet = new Set(enemies.map(e => e.id));
+  const qInterruptAlerts = ANEC_Q_INTERRUPTS.filter(
+    q => q.championId && enemyIdSet.has(q.championId)
+  );
 
   const scalingVerdict = squishyCount >= 3
     ? 'Excelente para Kassadin: muitos alvos frágeis para explodir no nível 11-16.'
@@ -606,6 +619,7 @@ export async function analyzeDraft(enemyChampionIds = []) {
       ccLevel: ccScore >= 6 ? 'Alto' : ccScore >= 3 ? 'Médio' : 'Baixo',
       engageLevel: engageScore >= 5 ? 'Alto' : engageScore >= 2 ? 'Médio' : 'Baixo',
       threats: threats.slice(0, 4),
+      qInterruptAlerts,
       scalingVerdict,
     },
     recommendation: {
@@ -613,13 +627,15 @@ export async function analyzeDraft(enemyChampionIds = []) {
       situationalItems: situationalRecommendations.slice(0, 4),
       strategy: {
         early: adCount >= 3
-          ? 'Respeite trocas físicas precoces, priorize farm seguro e segure o TP para voltar à rota sem perder XP.'
+          ? 'Respeite trocas físicas precoces, priorize farm seguro e segure a wave perto da torre.'
           : 'Aproveite sua passiva contra dano mágico para farmar tranquilo e punir cooldowns após o nível 6.',
         mid: 'Empurre a rota lateral (side lane) com visão e rotacione primeiro para escaramuças no rio com stacks do R.',
         late: 'No nível 16, jogue fora de visão antes do objetivo nascer e entre somente após os CCs principais inimigos serem gastos.',
         teamfight: ccScore >= 6
           ? 'Não inicie de frente! Espere o engage inimigo, use Flash/R no flank para eliminar o carry e ative Zhonya para resetar o R.'
-          : 'Com pouco CC inimigo, você pode pressionar agressivamente com R + E + W e perseguir os alvos restantes.',
+          : squishyCount >= 3
+            ? 'Com 3+ alvos frágeis e pouco CC, se estiver de Zhonya e com follow-up do time, você pode iniciar com R+Flash em alvos agrupados e clicar Zhonya.'
+            : 'Com pouco CC inimigo, pressione agressivamente com R + E + W e persiga os alvos restantes.',
       },
     },
   };

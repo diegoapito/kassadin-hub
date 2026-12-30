@@ -1,9 +1,18 @@
-import React from 'react';
-import { Activity, AlertTriangle, Crown, Flame, Swords, Trophy } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Activity, AlertTriangle, Crown, Flame, ShieldCheck, Swords, Trophy, Zap } from 'lucide-react';
 import { BuildCard } from '../components/BuildCard.jsx';
 import { ChampionIcon, SourceBadge, TierBadge } from '../components/GameAssets.jsx';
 
 export function HomeTab({ overview, dd, onSelectMatchup, onNavigate }) {
+  const [guide, setGuide] = useState(null);
+
+  useEffect(() => {
+    fetch('/api/guide')
+      .then(r => r.json())
+      .then(setGuide)
+      .catch(() => {});
+  }, []);
+
   if (!overview) {
     return (
       <div className="void-card rounded-2xl p-8 text-center text-slate-400">
@@ -97,6 +106,54 @@ export function HomeTab({ overview, dd, onSelectMatchup, onNavigate }) {
             </button>
           </div>
           <BuildCard build={topBuild} dd={dd} />
+        </div>
+      )}
+
+      {/* 3 Pillars & Q Interrupts from Challenger Guide */}
+      {guide?.fundamentals && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="void-card rounded-2xl p-5 space-y-3.5">
+            <h2 className="text-base font-bold text-white flex items-center gap-2">
+              <ShieldCheck className="w-5 h-5 text-amber-300" />
+              Os 3 Pilares & Sobrevivência (Guia Anec)
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {guide.fundamentals.pillars.map((p, i) => (
+                <div key={i} className="bg-slate-950/65 border border-violet-500/20 rounded-xl p-3 space-y-1">
+                  <p className="text-xs font-bold text-violet-200">{p.title}</p>
+                  <p className="text-[11px] text-slate-300 leading-relaxed">{p.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="void-card rounded-2xl p-5 space-y-3.5">
+            <h2 className="text-base font-bold text-white flex items-center gap-2">
+              <Zap className="w-5 h-5 text-violet-400" />
+              Canalizações que o Q Interrompe
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {guide.qInterrupts?.map((q, i) => (
+                <div
+                  key={i}
+                  className="flex items-center gap-2.5 bg-slate-950/65 border border-violet-500/20 rounded-xl px-3 py-2"
+                  title={q.note}
+                >
+                  {q.championId ? (
+                    <ChampionIcon championId={q.championId} dd={dd} size="sm" />
+                  ) : (
+                    <div className="w-8 h-8 rounded-xl bg-violet-950/80 border border-violet-400/30 flex items-center justify-center text-[10px] font-bold text-violet-200">
+                      TP
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-white truncate">{q.championName}</p>
+                    <p className="text-[11px] text-amber-200/90 truncate">{q.skill}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       )}
 

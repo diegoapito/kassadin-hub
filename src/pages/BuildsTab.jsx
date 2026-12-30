@@ -55,56 +55,83 @@ export function BuildsTab({ dd, players = [], availablePatches = [], syncVersion
           </button>
 
           {showGuide && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2 border-t border-violet-500/20">
-              {guide.builds.map(b => (
-                <div key={b.id} className="bg-slate-950/75 border border-violet-500/25 rounded-xl p-4 space-y-3">
-                  <div>
-                    <h4 className="text-sm font-bold text-violet-200">{b.name}</h4>
-                    <p className="text-xs text-slate-300 mt-1 leading-relaxed">{b.whenToUse}</p>
-                  </div>
+            <div className="space-y-4 pt-2 border-t border-violet-500/20">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                {guide.builds.map(b => (
+                  <div key={b.id} className="bg-slate-950/75 border border-violet-500/25 rounded-xl p-4 space-y-3">
+                    <div>
+                      <h4 className="text-sm font-bold text-violet-200">{b.name}</h4>
+                      <p className="text-xs text-slate-300 mt-1 leading-relaxed">{b.whenToUse}</p>
+                    </div>
 
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <div className="flex items-center gap-1">
-                      {b.runePrimary.map((rId, i) => (
-                        <RuneIcon key={i} runeId={rId} dd={dd} isKeystone={i === 0} size="sm" />
-                      ))}
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <div className="flex items-center gap-1">
+                        {b.runePrimary.map((rId, i) => (
+                          <RuneIcon key={i} runeId={rId} dd={dd} isKeystone={i === 0} size="sm" />
+                        ))}
+                      </div>
+                      <span className="text-slate-600">+</span>
+                      <div className="flex items-center gap-1">
+                        {b.runeSecondary.map((rId, i) => (
+                          <RuneIcon key={i} runeId={rId} dd={dd} size="sm" />
+                        ))}
+                      </div>
+                      <span className="text-slate-600">|</span>
+                      <div className="flex items-center gap-1">
+                        {b.statShards.map((sId, i) => (
+                          <RuneIcon key={i} runeId={sId} dd={dd} size="sm" />
+                        ))}
+                      </div>
+                      <span className="text-slate-600">|</span>
+                      <div className="flex items-center gap-1">
+                        {b.spells.map((spId, i) => (
+                          <SpellIcon key={i} spellId={spId} dd={dd} size="sm" />
+                        ))}
+                      </div>
                     </div>
-                    <span className="text-slate-600">+</span>
-                    <div className="flex items-center gap-1">
-                      {b.runeSecondary.map((rId, i) => (
-                        <RuneIcon key={i} runeId={rId} dd={dd} size="sm" />
+
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <span className="text-[11px] text-slate-400">Início:</span>
+                      {b.startItems.map((it, i) => (
+                        <ItemIcon key={i} itemId={it} dd={dd} size="sm" />
                       ))}
-                    </div>
-                    <span className="text-slate-600">|</span>
-                    <div className="flex items-center gap-1">
-                      {b.statShards.map((sId, i) => (
-                        <RuneIcon key={i} runeId={sId} dd={dd} size="sm" />
-                      ))}
-                    </div>
-                    <span className="text-slate-600">|</span>
-                    <div className="flex items-center gap-1">
-                      {b.spells.map((spId, i) => (
-                        <SpellIcon key={i} spellId={spId} dd={dd} size="sm" />
+                      <span className="text-slate-600 mx-1">→</span>
+                      <span className="text-[11px] text-slate-400">Core:</span>
+                      {b.coreItems.map((it, i) => (
+                        <React.Fragment key={i}>
+                          <ItemIcon itemId={it} dd={dd} size="md" />
+                          {i < b.coreItems.length - 1 && <ChevronRight className="w-3.5 h-3.5 text-violet-400" />}
+                        </React.Fragment>
                       ))}
                     </div>
                   </div>
+                ))}
+              </div>
 
-                  <div className="flex flex-wrap items-center gap-2 pt-1">
-                    <span className="text-[11px] text-slate-400">Início:</span>
-                    {b.startItems.map((it, i) => (
-                      <ItemIcon key={i} itemId={it} dd={dd} size="sm" />
-                    ))}
-                    <span className="text-slate-600 mx-1">→</span>
-                    <span className="text-[11px] text-slate-400">Core:</span>
-                    {b.coreItems.map((it, i) => (
-                      <React.Fragment key={i}>
-                        <ItemIcon itemId={it} dd={dd} size="md" />
-                        {i < b.coreItems.length - 1 && <ChevronRight className="w-3.5 h-3.5 text-violet-400" />}
-                      </React.Fragment>
-                    ))}
+              {guide.fundamentals && (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  <div className="bg-slate-950/60 border border-violet-500/20 rounded-xl p-4 space-y-2">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-amber-200">Combos Principais</h4>
+                    <div className="space-y-1.5">
+                      {guide.fundamentals.combos.map((c, i) => (
+                        <p key={i} className="text-xs text-slate-200">
+                          <strong className="text-violet-300">{c.name}:</strong> {c.desc}
+                        </p>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="bg-slate-950/60 border border-violet-500/20 rounded-xl p-4 space-y-2">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-amber-200">Regras Situacionais (Void Staff & Zhonya)</h4>
+                    <div className="space-y-1.5">
+                      {guide.fundamentals.itemRules.map((r, i) => (
+                        <p key={i} className="text-xs text-slate-200">
+                          <strong className="text-violet-300">{r.title}:</strong> {r.desc}
+                        </p>
+                      ))}
+                    </div>
                   </div>
                 </div>
-              ))}
+              )}
             </div>
           )}
         </div>

@@ -5,6 +5,53 @@ export const ANEC_GUIDE_META = {
   title: 'Guia Completo de Kassadin Desafiante — Anec',
 };
 
+export const ANEC_Q_INTERRUPTS = [
+  { championId: 55, championName: 'Katarina', skill: 'R (Lótus da Morte)', note: 'Guarde o Q pós-6 para cancelar o R dela na hora.' },
+  { championId: 90, championName: 'Malzahar', skill: 'R (Aperto Ínfero)', note: 'Interrompe a canalização se usado no timing certo.' },
+  { championId: 3, championName: 'Galio', skill: 'R (Entrada Heroica)', note: 'Cancela a canalização do R se ele tentar ultar perto de você.' },
+  { championId: 34, championName: 'Anivia', skill: 'R (Tempestade Glacial)', note: 'Desliga o R dela imediatamente na troca.' },
+  { championId: 161, championName: 'Velkoz', skill: 'R (Raio Desintegrador)', note: 'Interrompe a ultimate se você guardou o Q.' },
+  { championId: 136, championName: 'AurelionSol', skill: 'Q (Sopro de Luz)', note: 'Cancela a canalização do Q dele toda vez que tentar trocar.' },
+  { championId: 8, championName: 'Vladimir', skill: 'E (Maré de Sangue)', note: 'Corta o carregamento do E na side lane/troca.' },
+  { championId: null, championName: 'Qualquer Campeão', skill: 'Teleporte (TP)', note: 'Cancela o canal do TP inimigo na sua frente.' },
+];
+
+export const ANEC_FUNDAMENTALS = {
+  pillars: [
+    {
+      title: 'Controle de Wave',
+      desc: 'Segure a wave perto da sua torre antes do nível 6 para farmar saudável sem tomar gank ou dive.',
+    },
+    {
+      title: 'Controle de Cooldown',
+      desc: 'Só avance nas matchups favoráveis depois que o adversário gastar a skill principal de CC ou engage.',
+    },
+    {
+      title: 'Trocas Curtas com R',
+      desc: 'Entre com R + E + AA + W + Q e saia antes da troca estender — não deixe seus cooldowns acabarem no meio da luta.',
+    },
+    {
+      title: 'Meta de Sobrevivência',
+      desc: 'Mantenha média de no máximo 4 a 5 mortes por jogo; morrer cedo atrasa o pico de 2 itens (Malevolência + Seraph).',
+    },
+  ],
+  combos: [
+    { name: 'R + Flash', desc: 'Engage surpresa padrão para atravessar paredes (rio/Barão) e pegar alvos desprevenidos.' },
+    { name: 'E + R + Flash', desc: 'Combo mais rápido e difícil: lança o E antes do R+Flash para burst instantâneo.' },
+    { name: 'R + E + AA + W + Q', desc: 'Troca curta padrão da lane após o nível 6 para procar Eletrocutar e sair.' },
+  ],
+  itemRules: [
+    {
+      title: 'Cajado do Vazio vs Rabadon',
+      desc: 'Quando o time inimigo faz Botas de Mercúrio/MR pelo CC, o Cajado do Vazio é mais barato e rende mais dano.',
+    },
+    {
+      title: 'Quando iniciar com Zhonya',
+      desc: 'Se houver 3+ alvos frágeis agrupados e seu time tiver follow-up, pode entrar de frente com R+Flash, explodir e clicar Zhonya.',
+    },
+  ],
+};
+
 export const ANEC_BUILD_SETUPS = [
   {
     id: 'anec-elec-ignite',

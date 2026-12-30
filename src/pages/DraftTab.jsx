@@ -210,6 +210,26 @@ export function DraftTab({ dd }) {
               <strong className="text-violet-300">Escala para o Late Game:</strong> {result.analysis.scalingVerdict}
             </div>
 
+            {result.analysis.qInterruptAlerts?.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                  <Sparkles className="w-4 h-4" />
+                  Guarde o Q para Cancelar Canalizações
+                </p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {result.analysis.qInterruptAlerts.map((q, i) => (
+                    <div key={i} className="flex items-center gap-3 bg-amber-950/25 border border-amber-400/30 rounded-xl p-3">
+                      <ChampionIcon championId={q.championId} dd={dd} size="sm" />
+                      <div>
+                        <p className="text-sm font-bold text-white">{q.championName} — {q.skill}</p>
+                        <p className="text-xs text-amber-100/90">{q.note}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {result.analysis.threats?.length > 0 && (
               <div className="space-y-2">
                 <p className="text-xs font-bold uppercase tracking-wider text-rose-300 flex items-center gap-1.5">
