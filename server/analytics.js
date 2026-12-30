@@ -1,5 +1,13 @@
 import { db, getMeta } from './db.js';
 import { getDDragonData } from './ddragon.js';
+import { ANEC_BUILD_SETUPS, ANEC_GUIDE_META, ANEC_MATCHUP_GUIDES } from './challengerGuide.js';
+
+export function getChallengerGuide() {
+  return {
+    meta: ANEC_GUIDE_META,
+    builds: ANEC_BUILD_SETUPS,
+  };
+}
 
 const MID_CHAMPION_KEYS = new Set([
   'Ahri', 'Akali', 'Akshan', 'Anivia', 'Annie', 'AurelionSol', 'Aurora', 'Azir',
@@ -350,6 +358,7 @@ export async function getMatchupDetail(championId) {
   `).all(Number(championId));
 
   const strategy = buildTacticalStrategy(champ);
+  const challengerGuide = ANEC_MATCHUP_GUIDES[champ.key] || null;
 
   if (matches.length === 0) {
     const generalBuilds = await getAggregatedBuilds({ sortBy: 'games' });
@@ -367,6 +376,8 @@ export async function getMatchupDetail(championId) {
       sampleWarning: `Amostra insuficiente no GM+ BR: nenhuma partida Solo/Duo registrada contra ${champ.name} entre os jogadores GM+ atuais. Exibindo a build geral GM+ BR apenas como referência.`,
       generalReferenceBuild: generalBuilds[0] || null,
       strategy,
+      challengerGuide,
+      guideMeta: ANEC_GUIDE_META,
     };
   }
 
@@ -484,6 +495,8 @@ export async function getMatchupDetail(championId) {
       };
     }),
     strategy,
+    challengerGuide,
+    guideMeta: ANEC_GUIDE_META,
   };
 }
 

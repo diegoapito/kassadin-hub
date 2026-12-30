@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, ChevronRight, Search, Shield, Swords, User } from 'lucide-react';
+import { AlertTriangle, ChevronRight, Crown, Search, Shield, Swords, User } from 'lucide-react';
 import { BuildCard } from '../components/BuildCard.jsx';
 import { ChampionIcon, ItemIcon, RuneIcon, SourceBadge, SpellIcon, TierBadge } from '../components/GameAssets.jsx';
 
@@ -153,22 +153,58 @@ export function MatchupsTab({ dd, initialChampionId, syncVersion = 0 }) {
                 </div>
               )}
 
-              {/* Strategy */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-                <div className="bg-slate-950/60 border border-violet-500/15 rounded-xl p-4 space-y-1.5">
-                  <p className="text-xs font-bold uppercase tracking-wider text-violet-300 flex items-center gap-1.5">
-                    <Shield className="w-3.5 h-3.5" />
-                    Plano na Fase de Rotas
-                  </p>
-                  <p className="text-sm text-slate-200 leading-relaxed">{detail.strategy?.lanePlan}</p>
+              {/* Strategy (Anec Challenger Guide when available, else tactical fallback) */}
+              {detail.challengerGuide ? (
+                <div className="bg-violet-950/30 border border-violet-400/35 rounded-xl p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Crown className="w-4 h-4 text-amber-300" />
+                      <span className="text-xs font-bold uppercase tracking-wider text-amber-200">
+                        Guia Desafiante — {detail.guideMeta?.author || 'Anec'}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-violet-600/30 border border-violet-400/40 text-violet-100">
+                        {detail.challengerGuide.tier}
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-950/80 border border-violet-500/25 text-emerald-300">
+                        {detail.challengerGuide.setup}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                    <div className="bg-slate-950/70 border border-violet-500/20 rounded-xl p-3.5 space-y-1">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-violet-300 flex items-center gap-1.5">
+                        <Shield className="w-3.5 h-3.5" />
+                        Como Jogar a Lane
+                      </p>
+                      <p className="text-xs text-slate-200 leading-relaxed">{detail.challengerGuide.lanePlan}</p>
+                    </div>
+                    <div className="bg-slate-950/70 border border-violet-500/20 rounded-xl p-3.5 space-y-1">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-violet-300">
+                        Janela de Troca & Condição de Vitória
+                      </p>
+                      <p className="text-xs text-slate-200 leading-relaxed">{detail.challengerGuide.winCondition}</p>
+                    </div>
+                  </div>
                 </div>
-                <div className="bg-slate-950/60 border border-violet-500/15 rounded-xl p-4 space-y-1.5">
-                  <p className="text-xs font-bold uppercase tracking-wider text-violet-300">
-                    Condição de Vitória
-                  </p>
-                  <p className="text-sm text-slate-200 leading-relaxed">{detail.strategy?.winCondition}</p>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                  <div className="bg-slate-950/60 border border-violet-500/15 rounded-xl p-4 space-y-1.5">
+                    <p className="text-xs font-bold uppercase tracking-wider text-violet-300 flex items-center gap-1.5">
+                      <Shield className="w-3.5 h-3.5" />
+                      Plano na Fase de Rotas
+                    </p>
+                    <p className="text-sm text-slate-200 leading-relaxed">{detail.strategy?.lanePlan}</p>
+                  </div>
+                  <div className="bg-slate-950/60 border border-violet-500/15 rounded-xl p-4 space-y-1.5">
+                    <p className="text-xs font-bold uppercase tracking-wider text-violet-300">
+                      Condição de Vitória
+                    </p>
+                    <p className="text-sm text-slate-200 leading-relaxed">{detail.strategy?.winCondition}</p>
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
 
             {detail.hasSpecificData ? (

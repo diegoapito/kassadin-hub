@@ -13,6 +13,7 @@ import {
   analyzeDraft,
   getPlayersList,
   getReport,
+  getChallengerGuide,
 } from './analytics.js';
 
 const app = express();
@@ -32,6 +33,10 @@ app.get('/api/ddragon', async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
+});
+
+app.get('/api/guide', (req, res) => {
+  res.json(getChallengerGuide());
 });
 
 app.get('/api/overview', async (req, res) => {
