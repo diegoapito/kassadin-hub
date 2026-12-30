@@ -277,4 +277,22 @@ export const ANEC_MATCHUP_GUIDES = {
     lanePlan: 'Absorva o poke com Q e procure all-ins sempre que tiver alcance de R.',
     winCondition: 'A gaiola (E) dele é quase inútil contra você: atravesse a borda da gaiola com o segundo R e finalize a troca.',
   },
+  Velkoz: {
+    tier: 'Fácil / Moderada',
+    setup: 'Eletrocutar + Ignite',
+    lanePlan: 'Use o Q para absorver o poke do Q e W dele. Ele tem muito range mas pouca mobilidade.',
+    winCondition: 'Espere ele gastar o E para entrar com R + E (slow) + hit + W. Guarde o Q para cancelar o R dele (ou use R para sair do alcance do R dele).',
+  },
+  Ekko: {
+    tier: 'Fácil pós-3 / Malevolência',
+    setup: 'Eletrocutar + Ignite',
+    lanePlan: 'Nível 1, jogue seguro caso ele tenha E com Chuva de Lâminas. A partir do nível 3 você ganha as trocas usando o escudo do Q.',
+    winCondition: 'Se ele pular com E, devolva Q + E + hit + W (absorvendo a passiva dele com o Q). Após fechar Malevolência você ganha todas as trocas e all-ins.',
+  },
+  Malphite: {
+    tier: 'Moderada / Safe',
+    setup: 'Eletrocutar + Ignite',
+    lanePlan: 'Não dispute pressão de wave; mantenha-se saudável e use o Q nele sempre que possível para tirar o escudo da passiva dele.',
+    winCondition: 'Quando ele estiver sem passiva ou gastar habilidades na wave, entre com R para procar Eletrocutar e recue.',
+  },
 };

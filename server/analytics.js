@@ -283,7 +283,11 @@ export async function getMatchupsList() {
 
   const statsByChamp = new Map(rows.map(r => [Number(r.champId), r]));
   const midChamps = Object.values(dd.championsById).filter(
-    c => c.id !== 38 && (MID_CHAMPION_KEYS.has(c.key) || statsByChamp.has(c.id))
+    c =>
+      c.id !== 38 &&
+      (MID_CHAMPION_KEYS.has(c.key) ||
+        Object.prototype.hasOwnProperty.call(ANEC_MATCHUP_GUIDES, c.key) ||
+        statsByChamp.has(c.id))
   );
 
   return midChamps
@@ -291,6 +295,7 @@ export async function getMatchupsList() {
       const st = statsByChamp.get(c.id);
       const games = st ? st.games : 0;
       const wins = st ? st.wins : 0;
+      const guide = ANEC_MATCHUP_GUIDES[c.key] || null;
       return {
         championId: c.id,
         key: c.key,
@@ -303,9 +308,11 @@ export async function getMatchupsList() {
         losses: games - wins,
         winRate: games > 0 ? Number((wins / games).toFixed(4)) : null,
         hasSpecificData: games > 0,
+        hasVideoGuide: Boolean(guide),
+        videoTier: guide?.tier || null,
       };
     })
-    .sort((a, b) => b.games - a.games || a.name.localeCompare(b.name));
+    .sort((a, b) => b.games - a.games || Number(b.hasVideoGuide) - Number(a.hasVideoGuide) || a.name.localeCompare(b.name));
 }
 
 function buildTacticalStrategy(champ) {

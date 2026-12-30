@@ -11,6 +11,7 @@ export function MatchupsTab({ dd, initialChampionId, syncVersion = 0 }) {
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [matchupView, setMatchupView] = useState('summary'); // 'summary' | 'player'
   const [selectedMatchIdx, setSelectedMatchIdx] = useState(0);
+  const [listFilter, setListFilter] = useState('all'); // 'all' | 'video'
 
   useEffect(() => {
     fetch('/api/matchups')
@@ -39,9 +40,14 @@ export function MatchupsTab({ dd, initialChampionId, syncVersion = 0 }) {
       .finally(() => setLoadingDetail(false));
   }, [selectedId, syncVersion]);
 
-  const filtered = matchups.filter(m =>
-    m.name.toLowerCase().includes(search.toLowerCase())
-  );
+  const filtered = matchups.filter(m => {
+    const matchesSearch = m.name.toLowerCase().includes(search.toLowerCase());
+    if (!matchesSearch) return false;
+    if (listFilter === 'video') return m.hasVideoGuide;
+    return true;
+  });
+
+  const videoCount = matchups.filter(m => m.hasVideoGuide).length;
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -53,6 +59,26 @@ export function MatchupsTab({ dd, initialChampionId, syncVersion = 0 }) {
             Matchups do Mid
           </h2>
           <span className="text-xs text-slate-400">{filtered.length} campeões</span>
+        </div>
+
+        <div className="grid grid-cols-2 gap-1.5 bg-slate-950/80 p-1 rounded-xl border border-violet-500/20">
+          <button
+            onClick={() => setListFilter('all')}
+            className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+              listFilter === 'all' ? 'bg-violet-600 text-white' : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            Todos ({matchups.length})
+          </button>
+          <button
+            onClick={() => setListFilter('video')}
+            className={`inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+              listFilter === 'video' ? 'bg-amber-500/25 border border-amber-400/50 text-amber-200' : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            <Crown className="w-3 h-3 text-amber-300" />
+            Guia Vídeo ({videoCount})
+          </button>
         </div>
 
         <div className="relative">
@@ -82,9 +108,14 @@ export function MatchupsTab({ dd, initialChampionId, syncVersion = 0 }) {
                 <div className="flex items-center gap-2.5">
                   <ChampionIcon championId={m.championId} dd={dd} size="sm" />
                   <div>
-                    <p className="text-sm font-semibold text-white">{m.name}</p>
+                    <div className="flex items-center gap-1.5">
+                      <p className="text-sm font-semibold text-white">{m.name}</p>
+                      {m.hasVideoGuide && (
+                        <Crown className="w-3 h-3 text-amber-300 shrink-0" title="Explicação do vídeo disponível" />
+                      )}
+                    </div>
                     <p className="text-[11px] text-slate-400">
-                      {m.games > 0 ? `${m.games}j no GM+ BR` : 'Sem amostra GM+ BR'}
+                      {m.games > 0 ? `${m.games}j no Master+` : m.videoTier || 'Sem amostra Master+'}
                     </p>
                   </div>
                 </div>
